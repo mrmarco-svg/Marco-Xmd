@@ -1,31 +1,46 @@
-FROM node:20-slim
+# Image multi-architecture immuable; cible amd64 explicitement pour des artefacts système constants.
+FROM --platform=linux/amd64 node:22.23.5-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
 
-# Installer Python, pip, ffmpeg + yt-dlp + deno
-RUN apt-get update && apt-get install -y \
-    python3 python3-pip python3-venv \
-    ffmpeg \
-    curl unzip \
-    --no-install-recommends \
+ENV DEBIAN_FRONTEND=noninteractive \
+    NODE_ENV=production \
+    PORT=10000 \
+    PATH="/app/.venv/bin:${PATH}" \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_NO_CACHE_DIR=1
+
+# Le timestamp fige les métadonnées Debian (y compris toutes les dépendances apt).
+# Mise à jour de sécurité: avancer le snapshot après revue, pas vers un dépôt flottant.
+RUN rm -f /etc/apt/sources.list /etc/apt/sources.list.d/* \
+    && printf '%s\n' \
+       'Types: deb' \
+       'URIs: https://snapshot.debian.org/archive/debian/20261128T000000Z/' \
+       'Suites: bookworm bookworm-updates' \
+       'Components: main' \
+       'Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg' \
+       > /etc/apt/sources.list.d/debian.sources \
+    && printf '%s\n' \
+       'Types: deb' \
+       'URIs: https://snapshot.debian.org/archive/debian-security/20261128T000000Z/' \
+       'Suites: bookworm-security' \
+       'Components: main' \
+       'Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg' \
+       > /etc/apt/sources.list.d/debian-security.sources \
+    && apt-get -o Acquire::Check-Valid-Until=false update \
+    && apt-get install -y --no-install-recommends \
+       python3.11=3.11.2-6+deb12u9 \
+       python3.11-venv=3.11.2-6+deb12u9 \
+       ffmpeg=7:5.1.9-0+deb12u1 \
     && rm -rf /var/lib/apt/lists/*
 
-# yt-dlp via pip
-RUN pip3 install --no-cache-dir --break-system-packages yt-dlp
-
-# Deno (runtime JS pour YouTube)
-RUN curl -fsSL https://deno.land/install.sh | DENO_INSTALL=/usr/local sh \
-    && ln -s /usr/local/bin/deno /usr/bin/deno || true
-
 WORKDIR /app
+COPY package.json package-lock.json .npmrc ./
+COPY requirements.in requirements.lock.txt requirements.txt ./
+COPY build.sh start.sh ./
+RUN chmod 0755 build.sh start.sh && ./build.sh
 
-COPY package*.json ./
-RUN npm install --omit=dev
+COPY --chown=node:node . .
+RUN chown -R node:node /app
+USER node
 
-COPY requirements.txt ./
-RUN pip3 install --no-cache-dir --break-system-packages -r requirements.txt || true
-
-COPY . .
-
-ENV PORT=10000
 EXPOSE 10000
-
-CMD ["node", "backend/index.js"]
+CMD ["./start.sh"]

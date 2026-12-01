@@ -1,17 +1,15 @@
 services:
   - type: web
     name: marco-xmd-v2
-    env: node
+    env: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
     region: oregon
     plan: free
     branch: main
-    buildCommand: bash build.sh
-    startCommand: node backend/index.js
     healthCheckPath: /
     autoDeploy: true
     envVars:
-      - key: NODE_VERSION
-        value: 20.11.0
       - key: NODE_ENV
         value: production
       - key: PORT

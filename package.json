@@ -4,8 +4,9 @@
   "description": "MARCO-XMD WhatsApp Bot",
   "main": "backend/index.js",
   "engines": {
-    "node": ">=20.0.0"
+    "node": "22.23.5"
   },
+  "packageManager": "npm@10.9.9",
   "scripts": {
     "start": "node backend/index.js",
     "build": "bash build.sh"
@@ -23,7 +24,6 @@
     "axios": "^1.6.0",
     "express": "^4.18.2",
     "express-rate-limit": "^8.7.0",
-    "ffmpeg-static": "^5.2.0",
     "fs-extra": "^11.3.4",
     "he": "^1.2.0",
     "helmet": "^8.3.0",

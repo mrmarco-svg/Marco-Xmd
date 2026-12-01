@@ -1,5 +1,7 @@
 # Dépendances
 node_modules/
+.venv/
+bin/yt-dlp
 
 # Sessions WhatsApp (sensibles)
 sessions/

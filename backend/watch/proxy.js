@@ -1,14 +1,12 @@
 // backend/watch/proxy.js — Stream vidéo YouTube via yt-dlp
 const express = require('express');
 const { execFile } = require('child_process');
-const path = require('path');
-const fs = require('fs');
 const https = require('https');
 const http = require('http');
 const router = express.Router();
 
-const YTDLP_PATH = path.join(__dirname, '..', '..', 'bin', 'yt-dlp');
-const YTDLP = fs.existsSync(YTDLP_PATH) ? YTDLP_PATH : 'yt-dlp';
+// Source unique: yt-dlp installé depuis requirements.lock.txt dans le virtualenv.
+const YTDLP = 'yt-dlp';
 
 // Cache des URLs directes (5 min) pour éviter de relancer yt-dlp à chaque seek
 const urlCache = new Map();

@@ -7,9 +7,8 @@ const { spawn } = require('child_process');
 
 const router = express.Router();
 
-// ─── Chemin yt-dlp (binaire local en priorité) ───
-const YTDLP_PATH = path.join(__dirname, '..', '..', 'bin', 'yt-dlp');
-const YTDLP = fs.existsSync(YTDLP_PATH) ? YTDLP_PATH : 'yt-dlp';
+// Source unique: yt-dlp installé depuis requirements.lock.txt dans le virtualenv.
+const YTDLP = 'yt-dlp';
 
 // ─── Dossier temporaire ───
 const DOWNLOAD_DIR = path.join(__dirname, 'tmp');

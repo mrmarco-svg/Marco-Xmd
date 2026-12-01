@@ -540,22 +540,19 @@ Ne jamais committer :
 
 Prérequis :
 
-- Node.js 20 ou plus récent ;
-- npm ;
-- Python 3 ;
-- `ffmpeg` ;
-- `yt-dlp` ;
-- `edge-tts` pour Voice Studio.
+- Docker Engine avec BuildKit ;
+- l’image de développement est volontairement la même image verrouillée que celle de production.
 
 Installation :
 
 ```bash
 git clone https://github.com/mompremiermarco009-ship-it/marco-xmd-v2.git
 cd marco-xmd-v2
-npm install
-pip3 install edge-tts yt-dlp
-npm start
+docker build -t marco-xmd:local .
+docker run --rm -p 10000:10000 marco-xmd:local
 ```
+
+Le runtime Node/npm est épinglé dans `.node-version`, `package.json` et l’image Docker. Les paquets Python sont verrouillés avec hashes dans `requirements.lock.txt`; `ffmpeg`, Python et ses dépendances système proviennent du snapshot Debian daté indiqué dans `Dockerfile`. Ne lancez pas `npm install` ou `pip install` sans lock pour reproduire le build.
 
 Le serveur écoute par défaut sur le port `10000` ou sur `PORT`.
 
@@ -573,22 +570,26 @@ Sans numéro, seul le site web démarre.
 
 ## 15. Déploiement Render
 
-`render.yaml` configure :
+`render.yaml` configure Render pour construire et lancer le **même Dockerfile** que la CI :
 
-- un service Node nommé `marco-xmd` ;
+- un service Docker nommé `marco-xmd-v2` ;
 - la région Oregon ;
 - le plan free ;
 - la branche `main` ;
-- le build `bash build.sh` ;
-- le démarrage `node backend/index.js` ;
+- le contexte `.` et `Dockerfile` comme seule chaîne build/démarrage ;
 - le health check `/` ;
 - le déploiement automatique.
 
-Le build installe :
+Le Dockerfile installe et vérifie :
 
-1. les dépendances npm ;
-2. `edge-tts` et `yt-dlp` Python ;
-3. un binaire de secours `yt-dlp` dans `bin/`.
+1. Node.js `22.23.5` et npm `10.9.9` depuis une image officielle épinglée par digest ;
+2. Python `3.11.2`, le paquet Debian Python `3.11.2-6+deb12u9` et ffmpeg `7:5.1.9-0+deb12u1`, depuis le snapshot Debian `20261128T000000Z` ;
+3. les paquets npm via `npm ci --omit=dev` et `package-lock.json` ;
+4. `edge-tts==7.4.2`, `yt-dlp==2026.11.23` et toutes leurs dépendances transitives depuis `requirements.lock.txt`, avec `pip --require-hashes`.
+
+Il n’y a qu’une source yt-dlp : le paquet Python verrouillé dans `.venv`. Le binaire autonome `bin/yt-dlp` et Deno ne sont pas installés; yt-dlp utilise Node comme runtime JavaScript. Le build échoue si une version ou un exécutable requis ne correspond pas.
+
+La CI `.github/workflows/build.yml` exécute `docker build --pull`, la même image que Render. Le dépôt fige versions et sources système au niveau des paquets et de leurs dépendances; l’image construite n’est pas promise bit-à-bit identique (horodatages/metadata OCI peuvent varier).
 
 Après un push GitHub :
 
@@ -604,16 +605,9 @@ Après un push GitHub :
 ### Syntaxe
 
 ```bash
-node --check server.js
-node --check index.js
-node --check admin-routes.js
-node --check video_downloader/routes.js
-node --check voice_studio/routes.js
-node --check marco_lyrics/routes.js
-node --check public/account.js
-node --check public/app-banner.js
-node --check public/i18n.js
-node --check public/service-worker.js
+docker build --pull --tag marco-xmd:ci .
+docker run --rm --entrypoint bash marco-xmd:ci -lc \
+  'node --check backend/server.js && node --check backend/index.js && node --check backend/video_downloader/routes.js && node --check backend/voice_studio/routes.js && node --check backend/marco_lyrics/routes.js && node --check frontend/public/account.js'
 ```
 
 ### Git

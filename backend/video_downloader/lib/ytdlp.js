@@ -41,30 +41,8 @@ ensureCookies();
 // ═══════════════════════════════════════════════════════════
 //  Localisation des binaires
 // ═══════════════════════════════════════════════════════════
-function findYtdlp() {
-    const localBin = path.join(__dirname, '..', '..', 'bin', 'yt-dlp');
-    if (fs.existsSync(localBin)) {
-        try { fs.chmodSync(localBin, 0o755); } catch {}
-        return localBin;
-    }
-    const which = spawnSync('which', ['yt-dlp'], { encoding: 'utf-8' });
-    if (which.status === 0 && which.stdout.trim()) return 'yt-dlp';
-
-    const possiblePaths = [
-        '/usr/local/bin/yt-dlp',
-        '/usr/bin/yt-dlp',
-        path.join(process.env.HOME || '/root', '.local', 'bin', 'yt-dlp')
-    ];
-    for (const p of possiblePaths) {
-        if (fs.existsSync(p)) {
-            try { fs.chmodSync(p, 0o755); } catch {}
-            return p;
-        }
-    }
-    return 'yt-dlp';
-}
-
-const YTDLP = findYtdlp();
+// Source unique: yt-dlp installé depuis requirements.lock.txt dans le virtualenv.
+const YTDLP = 'yt-dlp';
 
 function findFfmpeg() {
     const which = spawnSync('which', ['ffmpeg'], { encoding: 'utf-8' });

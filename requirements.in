@@ -1,0 +1,4 @@
+# Dépendances runtime Python utilisées par les modules TTS et téléchargement.
+# Mettre à jour les versions ici, puis régénérer requirements.lock.txt avec uv.
+edge-tts==7.4.2
+yt-dlp==2026.11.23
