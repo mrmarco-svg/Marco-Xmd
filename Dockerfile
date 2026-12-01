@@ -10,7 +10,8 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 # Le timestamp fige les métadonnées Debian (y compris toutes les dépendances apt).
 # Mise à jour de sécurité: avancer le snapshot après revue, pas vers un dépôt flottant.
-RUN printf '%s\n' \
+RUN rm -f /etc/apt/sources.list /etc/apt/sources.list.d/* \
+    && printf '%s\n' \
        'deb [check-valid-until=no signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] http://snapshot.debian.org/archive/debian/20261128T000000Z bookworm main' \
        'deb [check-valid-until=no signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] http://snapshot.debian.org/archive/debian-security/20261128T000000Z bookworm-security main' \
        > /etc/apt/sources.list \
@@ -42,7 +43,7 @@ RUN printf '%s\n' \
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
 COPY requirements.in requirements.lock.txt requirements.txt ./
-COPY build.sh start.sh ./
+COPY build.sh start.sh .node-version ./
 RUN chmod 0755 build.sh start.sh && ./build.sh
 
 COPY --chown=node:node . .

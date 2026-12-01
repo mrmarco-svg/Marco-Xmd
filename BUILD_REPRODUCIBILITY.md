@@ -19,7 +19,7 @@ Render et la CI utilisent le même `Dockerfile`; Render ne lance pas un build No
 
 L’image de base est `node:22.23.5-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb`. Le timestamp Debian fige l’index de paquets et donc la résolution des dépendances système transitives; les versions de Python et ffmpeg utilisées en direct sont aussi explicitement fixées dans le Dockerfile. Les sources sont signées par la clé Debian déjà présente dans l’image et APT vérifie leurs signatures.
 
-Cette variante slim n’embarque pas de magasin de certificats CA : le build récupère donc d’abord `ca-certificates=20230311+deb12u1` depuis le même snapshot via HTTP, avec `Signed-By` sur le trousseau Debian déjà présent. APT vérifie les signatures de l’index `InRelease` et les empreintes des paquets; après installation du magasin CA, le build bascule vers HTTPS pour les installations Python et ffmpeg.
+Cette variante slim n’embarque pas de magasin de certificats CA : le build supprime d’abord les listes APT héritées de l’image Node, puis récupère `ca-certificates=20230311+deb12u1` depuis le même snapshot via HTTP, avec `Signed-By` sur le trousseau Debian déjà présent. APT vérifie les signatures de l’index `InRelease` et les empreintes des paquets; après installation du magasin CA, le build bascule vers HTTPS pour les installations Python et ffmpeg. Cette purge préalable évite qu’une source Debian flottante ou concurrente ne participe à la première résolution.
 
 ## Outils et fonctionnalités runtime
 
@@ -37,7 +37,7 @@ Le contrôle utilisé en production et dans la CI est :
 docker build --pull --tag marco-xmd:check .
 ```
 
-Il vérifie Node/npm/Python et les paquets Debian, exécute `npm ci --omit=dev`, installe le lock Python avec `--require-hashes`, puis vérifie les versions et exécutables yt-dlp, edge-tts et ffmpeg sans contacter les fournisseurs TTS ou vidéo. Le démarrage normal utilise ensuite `./start.sh`.
+Il vérifie Node/npm/Python et les paquets Debian, copie `.node-version` dans l’étape d’installation avant son assertion, exécute `npm ci --omit=dev`, installe le lock Python avec `--require-hashes`, puis vérifie les versions et exécutables yt-dlp, edge-tts et ffmpeg sans contacter les fournisseurs TTS ou vidéo. Le démarrage normal utilise ensuite `./start.sh`.
 
 La CI GitHub Actions exécute la même commande sur chaque push à `main` et chaque pull request. Render pointe sur ce Dockerfile et laisse son `CMD` démarrer le service.
 
