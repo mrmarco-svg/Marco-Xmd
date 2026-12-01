@@ -10,7 +10,14 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 # Le timestamp fige les métadonnées Debian (y compris toutes les dépendances apt).
 # Mise à jour de sécurité: avancer le snapshot après revue, pas vers un dépôt flottant.
-RUN rm -f /etc/apt/sources.list /etc/apt/sources.list.d/* \
+RUN printf '%s\n' \
+       'deb [check-valid-until=no signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] http://snapshot.debian.org/archive/debian/20261128T000000Z bookworm main' \
+       'deb [check-valid-until=no signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] http://snapshot.debian.org/archive/debian-security/20261128T000000Z bookworm-security main' \
+       > /etc/apt/sources.list \
+    && apt-get -o Acquire::Check-Valid-Until=false update \
+    && apt-get install -y --no-install-recommends ca-certificates=20230311+deb12u1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -f /etc/apt/sources.list /etc/apt/sources.list.d/* \
     && printf '%s\n' \
        'Types: deb' \
        'URIs: https://snapshot.debian.org/archive/debian/20261128T000000Z/' \

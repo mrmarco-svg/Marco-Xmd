@@ -8,6 +8,7 @@ Render et la CI utilisent le même `Dockerfile`; Render ne lance pas un build No
 |---|---|---|
 | Node.js | `22.23.5`, image officielle `node:22.23.5-bookworm-slim` par digest SHA-256; cible `linux/amd64` | `.node-version`, `package.json.engines.node`, `build.sh` |
 | npm | `10.9.9`, livré avec cette image Node | `package.json.packageManager`, `build.sh` |
+| Certificats CA | paquet Debian `ca-certificates=20230311+deb12u1` depuis le snapshot daté | pin dans `Dockerfile` |
 | Python | `3.11.2`; paquet Debian `3.11.2-6+deb12u9` | snapshot Debian et assertions `build.sh` |
 | ffmpeg | paquet Debian `7:5.1.9-0+deb12u1` | snapshot Debian et assertions `build.sh` |
 | Dépôts OS | Debian Bookworm et Bookworm Security au timestamp `20261128T000000Z` | sources APT immuables dans `Dockerfile` |
@@ -17,6 +18,8 @@ Render et la CI utilisent le même `Dockerfile`; Render ne lance pas un build No
 | edge-tts | `7.4.2`, dans le même venv | lock, import de version et test `edge-tts --help` |
 
 L’image de base est `node:22.23.5-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb`. Le timestamp Debian fige l’index de paquets et donc la résolution des dépendances système transitives; les versions de Python et ffmpeg utilisées en direct sont aussi explicitement fixées dans le Dockerfile. Les sources sont signées par la clé Debian déjà présente dans l’image et APT vérifie leurs signatures.
+
+Cette variante slim n’embarque pas de magasin de certificats CA : le build récupère donc d’abord `ca-certificates=20230311+deb12u1` depuis le même snapshot via HTTP, avec `Signed-By` sur le trousseau Debian déjà présent. APT vérifie les signatures de l’index `InRelease` et les empreintes des paquets; après installation du magasin CA, le build bascule vers HTTPS pour les installations Python et ffmpeg.
 
 ## Outils et fonctionnalités runtime
 
@@ -63,7 +66,7 @@ La CI GitHub Actions exécute la même commande sur chaque push à `main` et cha
 
 1. Choisir et documenter un nouveau timestamp de snapshot Debian après revue des mises à jour de sécurité.
 2. Mettre à jour ensemble les deux URLs de snapshot, les pins Debian directs et leurs assertions dans `build.sh`.
-3. Vérifier dans ce snapshot les versions exactes de `python3.11`, `python3.11-venv` et `ffmpeg`; construire et tester l’image complète.
+3. Vérifier dans ce snapshot les versions exactes de `ca-certificates`, `python3.11`, `python3.11-venv` et `ffmpeg`; construire et tester l’image complète.
 4. Ne pas utiliser `latest`, un dépôt Debian flottant, ni `|| true`. Un snapshot figé ne reçoit pas automatiquement les correctifs de sécurité : il faut donc le faire avancer régulièrement et de façon contrôlée.
 
 ### CI / Render
