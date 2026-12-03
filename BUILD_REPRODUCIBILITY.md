@@ -13,6 +13,8 @@ Render et la CI utilisent le même `Dockerfile`; Render ne lance pas un build No
 | ffmpeg | paquet Debian `7:5.1.9-0+deb12u1` | snapshot Debian et assertions `build.sh` |
 | Dépôts OS | Debian Bookworm et Bookworm Security au timestamp `20261128T000000Z` | sources APT immuables dans `Dockerfile` |
 | Dépendances Node | toutes versions/transitives et intégrités du lock npm committé | `npm ci --omit=dev` |
+| SDK MediaPipe Web | `@mediapipe/tasks-vision@1.2.3`, licence Apache-2.0 | `package-lock.json`, `build.sh`, URL Express versionnée |
+| Modèle Selfie Segmenter | artefact versionné `float16/1`, 249 537 octets, SHA-256 `191ac9529ae506ee0beefa6b2c945a172dab9d07d1e802a290a4e4038226658b` | `build.sh` vérifie la présence et l’empreinte |
 | Dépendances Python | pins transitifs et hashes SHA-256 | `requirements.lock.txt`, installé par `pip --require-hashes` |
 | yt-dlp | `2026.11.23`, unique installation dans le venv Python | `requirements.in`, lock, assert du build; les trois sélecteurs de code utilisent `yt-dlp` via `PATH` |
 | edge-tts | `7.4.2`, dans le même venv | lock, import de version et test `edge-tts --help` |
@@ -24,6 +26,8 @@ Cette variante slim n’embarque pas de magasin de certificats CA : le build sup
 ## Outils et fonctionnalités runtime
 
 Les appels observés dans le code utilisent `yt-dlp`, `edge-tts` et `ffmpeg` comme exécutables depuis le `PATH`. Le downloader passe le chemin ffmpeg à yt-dlp. `backend/video_downloader/lib/ytdlp.js` sélectionne Deno s’il existe et sinon Node; le conteneur n’installe pas Deno et utilise Node, déjà épinglé. Il ne faut pas ajouter Deno sans besoin vérifié et mise à jour du lock de runtime.
+
+Le service `/tools/remove-bg/` utilise `@mediapipe/tasks-vision@1.2.3` et le modèle Selfie Segmenter Apache-2.0. Le SDK WebAssembly est servi localement par Express via un chemin versionné; le modèle est conservé dans `frontend/public/tools/remove-bg/models/`. Le modèle est spécialisé dans les personnes/portraits, non dans le détourage universel d’objets. Le traitement de l’image utilisateur s’effectue dans le navigateur.
 
 Les modules downloader, watch et helper ne choisissent plus `bin/yt-dlp`. `.dockerignore` exclut une éventuelle copie locale du contexte Docker; `build.sh` contient aussi un garde-fou contre cette ancienne installation. `bin/yt-dlp` est ignoré par Git. Le programme de démarrage et le build vérifient que les outils requis sont présents.
 
@@ -37,7 +41,7 @@ Le contrôle utilisé en production et dans la CI est :
 docker build --pull --tag marco-xmd:check .
 ```
 
-Il vérifie Node/npm/Python et les paquets Debian, copie `.node-version` dans l’étape d’installation avant son assertion, exécute `npm ci --omit=dev`, installe le lock Python avec `--require-hashes`, puis vérifie les versions et exécutables yt-dlp, edge-tts et ffmpeg sans contacter les fournisseurs TTS ou vidéo. Le démarrage normal utilise ensuite `./start.sh`.
+Il vérifie Node/npm/Python et les paquets Debian, copie `.node-version` dans l’étape d’installation avant son assertion, exécute `npm ci --omit=dev`, vérifie la version du SDK MediaPipe, son bundle ESM et le WASM, contrôle l’empreinte du modèle, installe le lock Python avec `--require-hashes`, puis vérifie les versions et exécutables yt-dlp, edge-tts et ffmpeg sans contacter les fournisseurs TTS ou vidéo. Le démarrage normal utilise ensuite `./start.sh`.
 
 La CI GitHub Actions exécute la même commande sur chaque push à `main` et chaque pull request. Render pointe sur ce Dockerfile et laisse son `CMD` démarrer le service.
 
@@ -49,6 +53,8 @@ La CI GitHub Actions exécute la même commande sur chaque push à `main` et cha
 2. Mettre à jour `.node-version`, `engines.node`, `packageManager` et les constantes d’assertion du build.
 3. Mettre à jour le tag **et le digest de l’image officielle**, après vérification du manifeste amont. Ne jamais remplacer le digest par un tag seul.
 4. Sous le runtime exactement épinglé, mettre à jour une dépendance explicitement vers sa version voulue (`npm install --save-exact nom@version`), examiner les changements du manifeste et du lockfile, puis exécuter `npm ci --omit=dev` et la CI.
+
+Pour mettre à jour MediaPipe, vérifier d’abord la licence et la compatibilité navigateur de la version choisie. Épingler la version exacte dans `package.json`/`package-lock.json`, puis harmoniser la constante et les fichiers vérifiés dans `build.sh`, le chemin versionné dans `backend/server.js` et l’import de `frontend/public/tools/remove-bg/app.mjs`. Ne jamais utiliser un chemin npm `latest` pour le moteur exécuté en production. Pour mettre à jour le modèle, vérifier sa fiche et sa licence, télécharger un artefact versionné, mettre à jour son SHA-256 dans `build.sh`, `THIRD_PARTY_NOTICES.md` et l’attribution publique, puis exécuter le build Docker et tester un portrait réel dans le navigateur.
 
 ### Python
 

@@ -26,7 +26,7 @@ app.use(
                 baseUri: ["'self'"],
                 objectSrc: ["'none'"],
                 frameAncestors: ["'self'"],
-                scriptSrc: ["'self'", "'unsafe-inline'", "https://cdn.jsdelivr.net", "https://unpkg.com", "https://esm.sh"],
+                scriptSrc: ["'self'", "'unsafe-inline'", "'wasm-unsafe-eval'", "https://cdn.jsdelivr.net", "https://unpkg.com", "https://esm.sh"],
                 frameSrc: ["'self'", "https://www.youtube.com", "https://www.youtube-nocookie.com"],
                 mediaSrc: ["'self'", "https://*.googlevideo.com", "blob:", "data:"],
                 scriptSrcAttr: ["'unsafe-inline'"],
@@ -159,6 +159,14 @@ app.use("/.well-known", express.static(path.join(PUBLIC_DIR, ".well-known"), {
     maxAge: "1h"
 }));
 
+// SDK MediaPipe versionné et servi depuis l’application (aucun CDN d’exécution).
+app.use("/vendor/mediapipe/tasks-vision/1.2.3", express.static(path.join(__dirname, "..", "node_modules", "@mediapipe", "tasks-vision"), {
+    dotfiles: "ignore",
+    index: false,
+    maxAge: process.env.NODE_ENV === "production" ? "1y" : 0,
+    immutable: process.env.NODE_ENV === "production"
+}));
+
 app.use(express.static(PUBLIC_DIR, {
     dotfiles: "ignore",
     index: false,
@@ -262,6 +270,8 @@ const startServer = (startBotFunc, sessionsMap) => {
     app.use("/tools/voice", express.static(path.join(__dirname, "..", "frontend", "public", "tools", "voice")));
     app.use("/voice_studio", express.static(path.join(__dirname, "..", "frontend", "public", "tools", "voice")));
     app.get("/voice_studio.html", (req, res) => res.redirect("/tools/voice/"));
+
+    app.use("/tools/remove-bg", express.static(path.join(PUBLIC_DIR, "tools", "remove-bg")));
 
     app.use(generalApiLimiter, require("./marco_lyrics/routes.js"));
     app.use(generalApiLimiter, require("./watch/routes.js"));

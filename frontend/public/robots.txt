@@ -1,0 +1,16 @@
+User-agent: *
+Allow: /
+Disallow: /auth.html
+Disallow: /connexion
+Disallow: /login
+Disallow: /dashboard
+Disallow: /index.html
+Disallow: /admin
+Disallow: /admin.html
+Disallow: /profile.html
+Disallow: /history.html
+Disallow: /api/
+Disallow: /pair
+Disallow: /qr
+
+Sitemap: https://marco-xmd-v2-3dx4.onrender.com/sitemap.xml

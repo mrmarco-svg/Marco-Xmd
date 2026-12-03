@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08111f">
+  <meta name="description" content="Supprimez l’arrière-plan d’un portrait et exportez une image PNG transparente. Le traitement s’effectue dans votre navigateur, sans envoyer la photo.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://marco-xmd-v2-3dx4.onrender.com/tools/remove-bg/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Suppression d’arrière-plan pour portraits — MARCO-XMD">
+  <meta property="og:description" content="Isolez une personne sur une photo et exportez un PNG transparent, avec un traitement dans le navigateur.">
+  <meta property="og:url" content="https://marco-xmd-v2-3dx4.onrender.com/tools/remove-bg/">
+  <meta property="og:site_name" content="MARCO-XMD">
+  <meta property="og:image" content="https://marco-xmd-v2-3dx4.onrender.com/media/logo512.png">
+  <meta name="twitter:card" content="summary">
+  <title>Suppression d’arrière-plan pour portraits — MARCO-XMD</title>
+  <link rel="icon" type="image/png" href="/media/logo512.png">
+  <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="/tools/remove-bg/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#outil">Aller à l’outil</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/" aria-label="Retour à l’accueil MARCO-XMD">
+        <img src="/media/logo192.png" alt="">
+        <span><strong>MARCO-XMD</strong><small>Outils créatifs</small></span>
+      </a>
+      <nav aria-label="Navigation principale"><a href="/">Accueil</a><a class="nav-current" href="#outil" aria-current="page">Remove BG</a><a class="account-link" href="/auth.html">Mon espace <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></nav>
+    </div>
+  </header>
+
+  <main class="shell" id="outil">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">Images · portraits</p>
+      <h1 id="page-title">Un portrait.<br><span>Un fond transparent.</span></h1>
+      <p class="intro-copy">Isolez une personne sur une photo, puis récupérez un PNG prêt à réutiliser. Le calcul se fait dans votre navigateur : votre image n’est pas téléversée sur MARCO-XMD.</p>
+      <div class="intro-tags"><span><i class="fa-solid fa-lock" aria-hidden="true"></i> Traitement local</span><span><i class="fa-solid fa-image" aria-hidden="true"></i> Export PNG</span><span><i class="fa-solid fa-user" aria-hidden="true"></i> Optimisé pour les personnes</span></div>
+    </section>
+
+    <section class="tool-panel" aria-labelledby="tool-title">
+      <div class="panel-heading">
+        <div><p class="section-label">Votre image</p><h2 id="tool-title">Détourer un portrait</h2></div>
+        <span class="local-badge"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Dans votre navigateur</span>
+      </div>
+
+      <div class="dropzone" id="dropzone" aria-label="Zone de sélection d’image">
+        <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+        <span class="upload-icon"><i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i></span>
+        <strong>Déposez une image ici</strong>
+        <span class="drop-caption">ou choisissez un fichier JPG, PNG ou WebP · 20 Mo maximum</span>
+        <button class="button button-outline" id="select-button" type="button"><i class="fa-regular fa-image" aria-hidden="true"></i> Choisir une image</button>
+      </div>
+
+      <div class="file-summary" id="file-summary" hidden>
+        <span class="file-symbol"><i class="fa-regular fa-image" aria-hidden="true"></i></span>
+        <span class="file-text"><strong id="file-name">Image sélectionnée</strong><small id="file-details"></small></span>
+        <button class="icon-button" id="clear-button" type="button" aria-label="Retirer l’image"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+      </div>
+
+      <div class="preview-grid" id="preview-grid" hidden>
+        <figure class="preview-card">
+          <figcaption>Image originale</figcaption>
+          <div class="preview-stage"><img id="original-preview" alt="Aperçu de l’image originale"></div>
+        </figure>
+        <figure class="preview-card">
+          <figcaption>Résultat · fond transparent</figcaption>
+          <div class="preview-stage checkerboard"><canvas id="result-canvas" aria-label="Portrait détouré avec transparence"></canvas><span class="empty-result" id="empty-result">Le résultat apparaîtra ici</span></div>
+        </figure>
+      </div>
+
+      <div class="controls" id="controls" hidden>
+        <label class="slider-label" for="edge-slider"><span><strong>Affiner le contour</strong><small>Ajustez la transparence autour du sujet</small></span><output id="edge-value" for="edge-slider">18 %</output></label>
+        <input id="edge-slider" type="range" min="5" max="55" value="18" step="1">
+      </div>
+
+      <p class="status" id="status" role="status" aria-live="polite">Choisissez une image pour commencer.</p>
+      <div class="action-row">
+        <button class="button button-primary" id="process-button" type="button" disabled><i class="fa-solid fa-scissors" aria-hidden="true"></i> Supprimer l’arrière-plan</button>
+        <button class="button button-download" id="download-button" type="button" disabled><i class="fa-solid fa-download" aria-hidden="true"></i> Télécharger le PNG</button>
+      </div>
+    </section>
+
+    <section class="info-grid" aria-label="Informations sur le service">
+      <article class="info-card"><span class="info-icon"><i class="fa-solid fa-user-check" aria-hidden="true"></i></span><h2>Pour les portraits</h2><p>Le modèle repère les personnes. Il n’est pas conçu comme un détourage universel pour objets ou photos de produits.</p></article>
+      <article class="info-card"><span class="info-icon"><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i></span><h2>Premier chargement</h2><p>Le navigateur télécharge le moteur et le modèle au premier traitement. La durée dépend de votre connexion et de votre appareil.</p></article>
+      <article class="info-card"><span class="info-icon"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></span><h2>Contours variables</h2><p>La qualité dépend de la photo. Les cheveux fins, les arrière-plans chargés et les sujets partiellement cachés peuvent demander un ajustement.</p></article>
+    </section>
+
+    <p class="attribution">Propulsé par <a href="https://developers.google.com/edge/mediapipe/solutions/vision/image_segmenter" target="_blank" rel="noreferrer">MediaPipe Image Segmenter</a> et le modèle <a href="https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MediaPipe%20Selfie%20Segmentation.pdf" target="_blank" rel="noreferrer">Selfie Segmentation</a>, sous licence Apache 2.0. <a href="/licenses/mediapipe-apache-2.0.txt">Consulter la licence</a>.</p>
+  </main>
+
+  <footer class="site-footer"><div class="shell footer-inner"><span>© 2026 MARCO-XMD</span><a href="/">Retour à la présentation <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div></footer>
+  <script type="module" src="/tools/remove-bg/app.mjs"></script>
+  <script src="/pwa-update.js?v=20261203v2"></script>
+</body>
+</html>

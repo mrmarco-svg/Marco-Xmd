@@ -9,6 +9,8 @@ readonly EXPECTED_NPM_VERSION="10.9.9"
 readonly EXPECTED_PYTHON_VERSION="3.11.2"
 readonly EXPECTED_PYTHON_DEBIAN_VERSION="3.11.2-6+deb12u9"
 readonly EXPECTED_FFMPEG_DEBIAN_VERSION="7:5.1.9-0+deb12u1"
+readonly EXPECTED_MEDIAPIPE_VERSION="1.2.3"
+readonly EXPECTED_SELFIE_MODEL_SHA256="191ac9529ae506ee0beefa6b2c945a172dab9d07d1e802a290a4e4038226658b"
 
 fail() {
   echo "ERREUR: $*" >&2
@@ -28,9 +30,12 @@ assert_version "Paquet Debian Python 3.11" "$EXPECTED_PYTHON_DEBIAN_VERSION" "$(
 assert_version ".node-version" "$EXPECTED_NODE_VERSION" "$(tr -d '\r\n' < .node-version)"
 assert_version "engine Node package.json" "$EXPECTED_NODE_VERSION" "$(node -p 'require("./package.json").engines.node')"
 assert_version "packageManager package.json" "npm@$EXPECTED_NPM_VERSION" "$(node -p 'require("./package.json").packageManager')"
+assert_version "MediaPipe SDK package.json" "$EXPECTED_MEDIAPIPE_VERSION" "$(node -p 'require("./package.json").dependencies["@mediapipe/tasks-vision"]')"
 
 [[ -f package-lock.json ]] || fail "package-lock.json absent"
 [[ -f requirements.lock.txt ]] || fail "requirements.lock.txt absent"
+[[ -s frontend/public/tools/remove-bg/models/selfie_segmenter.tflite ]] || fail "modèle MediaPipe Selfie Segmenter absent"
+assert_version "SHA-256 modèle Selfie Segmenter" "$EXPECTED_SELFIE_MODEL_SHA256" "$(sha256sum frontend/public/tools/remove-bg/models/selfie_segmenter.tflite | awk '{print $1}')"
 grep -q '^edge-tts==7\.4\.2 ' requirements.lock.txt || fail "edge-tts absent ou version inattendue dans requirements.lock.txt"
 grep -q '^yt-dlp==2026\.11\.23 ' requirements.lock.txt || fail "yt-dlp absent ou version inattendue dans requirements.lock.txt"
 
@@ -38,6 +43,9 @@ grep -q '^yt-dlp==2026\.11\.23 ' requirements.lock.txt || fail "yt-dlp absent ou
 [[ ! -e bin/yt-dlp ]] || fail "bin/yt-dlp obsolète détecté; retirez-le du contexte de build"
 
 npm ci --omit=dev
+assert_version "MediaPipe SDK installé" "$EXPECTED_MEDIAPIPE_VERSION" "$(node -p 'require("./node_modules/@mediapipe/tasks-vision/package.json").version')"
+[[ -s node_modules/@mediapipe/tasks-vision/vision_bundle.mjs ]] || fail "bundle MediaPipe Web absent"
+[[ -s node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.wasm ]] || fail "WASM MediaPipe absent"
 
 python3.11 -m venv .venv
 .venv/bin/python -m pip install --disable-pip-version-check --no-cache-dir --require-hashes -r requirements.lock.txt

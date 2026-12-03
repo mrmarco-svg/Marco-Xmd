@@ -1,5 +1,5 @@
 /* MARCO-XMD — Service Worker PWA */
-const CACHE_NAME = 'marco-cache-2026-12-03-v9';
+const CACHE_NAME = 'marco-cache-2026-12-03-v10';
 const CORE_ASSETS = [
   '/',
   '/home.html',
@@ -22,6 +22,7 @@ const CORE_ASSETS = [
   '/translations.js',
   '/i18n.js',
   '/app-banner.js',
+  '/tools/remove-bg/',
   '/media/logo192.png',
   '/media/logo512.png'
 ];

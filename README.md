@@ -6,7 +6,7 @@ Application web évolutive et bot WhatsApp multi-session de **MARCO-XMD**.
 
 Dépôt : `mompremiermarco009-ship-it/marco-xmd-v2`
 
-Production : <https://marco-xmd-v2.onrender.com>
+Production : <https://marco-xmd-v2-3dx4.onrender.com>
 
 ---
 
@@ -16,10 +16,11 @@ La structure cible est maintenant active :
 
 - `backend/` contient le serveur, le bot, les plugins, les API et les migrations ;
 - `frontend/public/` contient l’interface et la PWA ;
-- `frontend/public/tools/video/`, `tools/voice/` et `tools/lyrics/` contiennent les interfaces des outils ;
-- `/` affiche `auth.html` ;
+- `frontend/public/tools/video/`, `tools/voice/`, `tools/lyrics/` et `tools/remove-bg/` contiennent les interfaces des outils ;
+- `/` affiche la page de présentation `home.html` ;
+- `/auth.html`, `/connexion` et `/login` affichent le parcours de connexion ;
 - `/index.html` est le dashboard protégé par le mode connecté ou invité ;
-- `/tools/video/`, `/tools/voice/` et `/tools/lyrics/` sont les URL canoniques ;
+- `/tools/video/`, `/tools/voice/`, `/tools/lyrics/` et `/tools/remove-bg/` sont les URL canoniques ;
 - les anciennes URL `/video_downloader/`, `/voice_studio/` et `/marco_lyrics/` restent compatibles.
 
 ## 1. Vue d’ensemble
@@ -27,12 +28,14 @@ La structure cible est maintenant active :
 MARCO-XMD regroupe plusieurs fonctions dans un seul projet Node.js :
 
 - une page d’accueil web installable comme PWA ;
+- une page de présentation publique qui explique les services disponibles ;
 - un compte utilisateur avec Supabase Auth ;
 - un profil personnel ;
 - un historique d’activité ;
 - une barre d’annonce interne, prévue pour les publicités et actualités ;
 - un Video Downloader ;
 - un Voice Studio ;
+- un outil de suppression d’arrière-plan pour portraits, avec traitement MediaPipe dans le navigateur ;
 - Marco Lyrics ;
 - des mini-jeux ;
 - un dashboard administrateur ;
@@ -59,6 +62,7 @@ Express - server.js
         +-- Bot WhatsApp : index.js + Baileys
         +-- Video Downloader : video_downloader/routes.js
         +-- Voice Studio : voice_studio/routes.js
+        +-- Remove BG : MediaPipe Image Segmenter côté navigateur
         +-- Marco Lyrics : marco_lyrics/routes.js
         +-- Web Push historique : push-routes.js + push-service.js
         +-- Supabase : profils et historique d'activité
@@ -66,8 +70,8 @@ Express - server.js
 
 ### Processus principal
 
-1. Render installe les dépendances avec `build.sh`.
-2. Render démarre `node backend/index.js`.
+1. Render construit l’image depuis `Dockerfile`; cette construction exécute `build.sh`.
+2. Render démarre `./start.sh`, qui lance `node backend/index.js`.
 3. `index.js` initialise la map des sessions WhatsApp puis démarre Express via `server.js`.
 4. Express sert les pages statiques et enregistre les routes API.
 5. Si un numéro WhatsApp est configuré dans `number` ou fourni en argument, une session est démarrée.
@@ -93,7 +97,8 @@ Express - server.js
 ├── number                            # Numéro WhatsApp optionnel pour l’auto-démarrage
 │
 ├── frontend/public/                 # Interface web principale et PWA
-│   ├── index.html                   # Accueil principal
+│   ├── home.html                    # Page de présentation publique
+│   ├── index.html                   # Dashboard
 │   ├── auth.html                    # Inscription et connexion
 │   ├── profile.html                 # Profil utilisateur
 │   ├── history.html                 # Historique personnel
@@ -108,6 +113,8 @@ Express - server.js
 │   ├── translations.js              # Textes français, créole haïtien et anglais
 │   ├── app-banner.js                # Barre d’annonce interne, sans popup système
 │   ├── media/                       # Logos et icônes locales
+│   ├── tools/remove-bg/             # Suppression de fond des portraits (MediaPipe)
+│   ├── licenses/                    # Licences des composants tiers distribués
 │   ├── script/                      # Scripts des mini-jeux
 │   ├── apk/MARCO-XMD.apk            # APK servi par le site
 │   └── .well-known/assetlinks.json  # Association Android/TWA
@@ -194,11 +201,14 @@ Une clé `service_role` ne doit jamais être placée dans le navigateur, dans Gi
 
 ### Pages et modules montés
 
-- `/` sert `frontend/public/index.html` ;
+- `/` sert `frontend/public/home.html`, la présentation publique ;
+- `/auth.html`, `/connexion` et `/login` servent le parcours de connexion ;
+- `/dashboard` sert le dashboard `frontend/public/index.html` ;
 - les fichiers de `frontend/public/` sont statiques ;
 - `/tools/video/` sert l’interface Video Downloader ;
 - `/tools/voice/` sert l’interface Voice Studio ;
 - `/tools/lyrics/` sert l’interface Marco Lyrics ;
+- `/tools/remove-bg/` sert l’outil de détourage local des portraits ;
 - toute route inconnue renvoie `public/404.html`.
 
 ---
@@ -462,24 +472,13 @@ En cas d’échec complet, l’API renvoie une erreur HTTP 404.
 
 ## 12. Interface publique et PWA
 
+### `frontend/public/home.html`
+
+La route publique `/` présente MARCO-XMD avant le parcours de connexion. Elle décrit les services disponibles, propose des liens vers Video Downloader, Voice Studio, Marco Lyrics et Remove BG, explique le fonctionnement et la confidentialité, et dirige vers l’espace personnel.
+
 ### `frontend/public/index.html`
 
-La page d’accueil contient :
-
-- navbar responsive ;
-- changement de thème ;
-- changement de langue ;
-- hero MARCO-XMD ;
-- notice de mise à jour ;
-- CTA APK ;
-- outils disponibles ;
-- fonctionnalités ;
-- parcours en trois étapes ;
-- espace personnel ;
-- services dont le bot WhatsApp désactivé ;
-- FAQ ;
-- support et contacts ;
-- barre d’annonce interne masquée par défaut.
+Cette page sert le dashboard applicatif via `/dashboard` et conserve les fonctions historiques de compte et d’application. La page de présentation publique est `home.html`, et non le dashboard.
 
 ### Langues
 
@@ -621,7 +620,7 @@ git log -1 --oneline
 ### HTTP production
 
 ```bash
-base='https://marco-xmd-v2.onrender.com'
+base='https://marco-xmd-v2-3dx4.onrender.com'
 for path in / /auth.html /profile.html /history.html /manifest.json /media/logo512.png /apk/MARCO-XMD.apk; do
   curl -fsS -o /dev/null -w "$path %{http_code}\n" "$base$path"
 done
@@ -645,7 +644,7 @@ done
 
 ### Dockerfile
 
-Le déploiement Render actuel utilise `render.yaml`, `build.sh` et `node backend/index.js`. Le `Dockerfile` est une variante disponible pour un déploiement Docker et démarre `backend/index.js`. Render utilise actuellement `render.yaml`.
+Render et la CI utilisent le même `Dockerfile`. Le fichier `render.yaml` sélectionne le service Docker; `build.sh` valide les versions et dépendances pendant la construction, puis `start.sh` lance `backend/index.js`. Il n’y a pas de chemin de build Node natif Render parallèle.
 
 ### Logos
 
@@ -667,7 +666,7 @@ La clé publishable/anon est destinée au navigateur. La sécurité réelle repo
 
 # Prompt de reprise pour une autre IA
 
-Tu travailles sur le dépôt `mompremiermarco009-ship-it/marco-xmd-v2`, une application Node.js/Express déployée sur Render à l’adresse <https://marco-xmd-v2.onrender.com>.
+Tu travailles sur le dépôt `mompremiermarco009-ship-it/marco-xmd-v2`, une application Node.js/Express déployée sur Render à l’adresse <https://marco-xmd-v2-3dx4.onrender.com>.
 
 ## Objectif produit
 

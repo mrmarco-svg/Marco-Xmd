@@ -44,9 +44,12 @@ WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
 COPY requirements.in requirements.lock.txt requirements.txt ./
 COPY build.sh start.sh .node-version ./
+COPY frontend/public/tools/remove-bg/models/selfie_segmenter.tflite ./frontend/public/tools/remove-bg/models/selfie_segmenter.tflite
 RUN chmod 0755 build.sh start.sh && ./build.sh
 
 COPY --chown=node:node . .
+RUN node --check backend/server.js \
+    && node --check frontend/public/tools/remove-bg/app.mjs
 RUN chown -R node:node /app
 USER node
 
