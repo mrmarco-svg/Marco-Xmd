@@ -272,8 +272,10 @@ const startServer = (startBotFunc, sessionsMap) => {
     app.use("/marco_lyrics", express.static(path.join(__dirname, "..", "frontend", "public", "tools", "lyrics")));
     app.get("/marco_lyrics.html", (req, res) => res.redirect("/tools/lyrics/"));
 
-    // ---------- Page d'accueil et 404 ----------
-    app.get("/", (req, res) => res.sendFile(path.join(PUBLIC_DIR, "auth.html")));
+    // ---------- Accueil public, connexion et 404 ----------
+    app.get("/", (req, res) => res.sendFile(path.join(PUBLIC_DIR, "home.html")));
+    app.get("/connexion", (req, res) => res.sendFile(path.join(PUBLIC_DIR, "auth.html")));
+    app.get("/login", (req, res) => res.sendFile(path.join(PUBLIC_DIR, "auth.html")));
     app.get("/dashboard", (req, res) => res.sendFile(path.join(PUBLIC_DIR, "index.html")));
     app.use((req, res) => {
         res.status(404).sendFile(path.join(PUBLIC_DIR, "404.html"));

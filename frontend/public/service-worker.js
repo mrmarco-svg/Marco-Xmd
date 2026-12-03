@@ -1,7 +1,8 @@
 /* MARCO-XMD — Service Worker PWA */
-const CACHE_NAME = 'marco-cache-2026-10-05-v8';
+const CACHE_NAME = 'marco-cache-2026-12-03-v9';
 const CORE_ASSETS = [
   '/',
+  '/home.html',
   '/index.html',
   '/auth.html',
   '/profile.html',
