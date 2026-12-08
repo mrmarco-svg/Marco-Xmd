@@ -15,8 +15,7 @@
     <script>
         (function() {
             const saved = localStorage.getItem('marco-theme');
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            const theme = saved || (prefersDark ? 'dark' : 'light');
+            const theme = saved || 'dark';
             document.documentElement.setAttribute('data-theme', theme);
         })();
     </script>
@@ -55,31 +54,31 @@
         }
 
         [data-theme="dark"] {
-            --primary: #3b82f6;
-            --primary-light: #60a5fa;
-            --primary-dark: #1d4ed8;
-            --bg: #0a0e1a;
-            --surface: #111827;
-            --surface-alt: #1e293b;
-            --text: #f1f5f9;
-            --text-soft: #cbd5e1;
-            --text-muted: #64748b;
-            --border: #1e293b;
-            --border-hover: #334155;
+            --primary: #82b2ff;
+            --primary-light: #68e0d3;
+            --primary-dark: #68e0d3;
+            --bg: #08111f;
+            --surface: rgba(16,29,48,.92);
+            --surface-alt: rgba(20,36,58,.94);
+            --text: #f4f7fc;
+            --text-soft: #aab8cc;
+            --text-muted: #7f91aa;
+            --border: rgba(178,199,229,.14);
+            --border-hover: rgba(130,178,255,.38);
             --shadow: 0 1px 3px rgba(0,0,0,0.4), 0 4px 12px rgba(0,0,0,0.3);
-            --shadow-lg: 0 10px 40px rgba(0,0,0,0.5);
-            --notice-bg: linear-gradient(135deg, #1e293b 0%, #1e3a5f 100%);
-            --notice-border: #1e40af;
+            --shadow-lg: 0 18px 48px rgba(0,0,0,.38), 0 0 34px rgba(80,150,255,.09);
+            --notice-bg: linear-gradient(135deg, rgba(16,29,48,.96), rgba(20,36,58,.96));
+            --notice-border: rgba(130,178,255,.28);
             --badge-green-bg: #064e3b;
             --badge-green-border: #10b981;
-            --badge-blue-bg: #1e3a5f;
+            --badge-blue-bg: rgba(130,178,255,.12);
             --badge-blue-border: #3b82f6;
             --badge-orange-bg: #78350f;
             --badge-orange-border: #f59e0b;
-            --icon-bg: #1e3a5f;
-            --cta-bg: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
+            --icon-bg: rgba(130,178,255,.12);
+            --cta-bg: linear-gradient(120deg, #91baff, #6be1d5);
             --modal-overlay: rgba(0, 0, 0, 0.85);
-            --code-bg: #1e3a5f;
+            --code-bg: rgba(20,36,58,.94);
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -204,6 +203,7 @@
         }
         [data-theme="light"] .theme-toggle .icon-sun { opacity: 0; transform: rotate(180deg) scale(0); }
         [data-theme="light"] .theme-toggle .icon-moon { opacity: 1; transform: rotate(0) scale(1); }
+        [data-theme="dark"] body { background: radial-gradient(ellipse at 12% 0%, rgba(59,130,246,.16), transparent 38%), radial-gradient(ellipse at 88% 18%, rgba(104,224,211,.10), transparent 34%), var(--bg); }
         [data-theme="dark"] .theme-toggle .icon-sun { opacity: 1; transform: rotate(0) scale(1); }
         [data-theme="dark"] .theme-toggle .icon-moon { opacity: 0; transform: rotate(-180deg) scale(0); }
 
@@ -799,6 +799,8 @@
             transform: translateY(-2px);
             box-shadow: 0 12px 32px rgba(0,0,0,0.2);
         }
+        [data-theme="dark"] .cta-section { color: #071323; box-shadow: 0 20px 50px rgba(104,160,230,.18); }
+        [data-theme="dark"] .cta-btn { background: #071323; color: #f4f7fc; }
 
         /* ============ FOOTER ============ */
         .footer {
@@ -1040,7 +1042,9 @@
 <style>
 :root{--surface-hover:#1f2937;--primary-glow:rgba(59,130,246,.4);--info:#06b6d4;--radius-lg:16px;--radius-xl:20px}
 #guest-banner{display:none;margin:18px auto 0;width:min(94%,1080px);padding:12px 16px;border:1px solid rgba(245,158,11,.45);border-radius:12px;background:rgba(120,75,8,.25);color:#fde68a;align-items:center;gap:10px}#guest-banner.show{display:flex}#guest-banner a{margin-left:auto;color:#fff;background:#b45309;border-radius:8px;padding:7px 11px;text-decoration:none;font-weight:700;font-size:.85rem}.dashboard-hero{width:min(94%,1080px);margin:22px auto 0;padding:20px;border:1px solid var(--border);border-radius:16px;background:var(--surface)}.dashboard-hero h1{margin:0 0 5px;font-size:1.55rem}.dashboard-hero p{margin:0;color:var(--text-soft)}.dashboard-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.dashboard-stat{padding:12px;border:1px solid var(--border-hover);background:var(--surface-alt);border-radius:10px}.dashboard-stat strong{display:block;font-size:1.35rem;color:var(--text)}.dashboard-stat span{font-size:.75rem;color:var(--text-muted)}#dashboard-logout{display:none}@media(max-width:600px){.dashboard-stats{grid-template-columns:1fr 1fr}.dashboard-hero{padding:16px}}
-</style></head>
+</style><script data-marco-theme-sync>(function(){try{var t=localStorage.getItem('marco-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
+<link rel="stylesheet" href="/site-theme.css?v=20261207-1">
+</head>
 <body>
 
 <!-- Navbar -->
@@ -1412,31 +1416,6 @@
             <p data-i18n="services.subtitle">Services additionnels bientôt disponibles</p>
         </div>
         <div class="tools-grid">
-            <a class="tool-card" href="https://business-gestion.onrender.com" target="_blank" rel="noopener">
-                <div class="tool-icon" style="background:#fff;padding:4px;"><img src="/media/gestionpro-logo.png" alt="GestionPro" style="width:100%;height:100%;object-fit:contain;border-radius:8px;"></div>
-                <div class="tool-info"><h3 data-i18n="tools.gestionpro.title">GestionPro</h3><p data-i18n="tools.gestionpro.desc">Aplikasyon pou jere biznis ou</p></div>
-                <span class="tool-tag new" data-i18n="services.available">Disponible</span>
-            </a>
-            <a class="tool-card" href="/tools/video/">
-                <div class="tool-icon blue"><i class="fas fa-download"></i></div>
-                <div class="tool-info"><h3 data-i18n="tools.video.title">Video Downloader</h3><p data-i18n="tools.video.desc">Téléchargez des vidéos et audios depuis YouTube, Facebook, Instagram et TikTok.</p></div>
-                <span class="tool-tag new" data-i18n="services.available">Disponible</span>
-            </a>
-            <a class="tool-card" href="/tools/lyrics/">
-                <div class="tool-icon purple"><i class="fas fa-music"></i></div>
-                <div class="tool-info"><h3 data-i18n="tools.lyrics.title">Marco Lyrics</h3><p data-i18n="tools.lyrics.desc">Trouvez les paroles de vos chansons préférées en quelques secondes.</p></div>
-                <span class="tool-tag new" data-i18n="services.available">Disponible</span>
-            </a>
-            <a class="tool-card" href="/tools/voice/">
-                <div class="tool-icon green"><i class="fas fa-wand-magic-sparkles"></i></div>
-                <div class="tool-info"><h3 data-i18n="tools.voice.title">Voice Studio</h3><p data-i18n="tools.voice.desc">Convertissez votre texte en voix naturelle avec des voix françaises variées.</p></div>
-                <span class="tool-tag new" data-i18n="services.available">Disponible</span>
-            </a>
-            <a class="tool-card" href="/games.html">
-                <div class="tool-icon orange"><i class="fas fa-gamepad"></i></div>
-                <div class="tool-info"><h3 data-i18n="tools.games.title">Mini-Jeux</h3><p data-i18n="tools.games.desc">Snake, Morpion, Pong, Memory et bien d'autres jeux à découvrir.</p></div>
-                <span class="tool-tag" data-i18n="services.available">Disponible</span>
-            </a>
             <div class="tool-card disabled-service" title="Bientôt disponible">
                 <div class="tool-icon blue"><i class="fab fa-whatsapp"></i></div>
                 <div class="tool-info">

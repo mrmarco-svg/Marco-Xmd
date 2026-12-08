@@ -25,7 +25,9 @@ export default function initInvaders(container, controlsContainer) {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
     let player, bullets, enemies, enemyBullets, particles, stars;
-    let score, lives, wave, rafId, lastTime, keys, audioCtx, fireCooldown, waveTimer;
+    let score, lives, wave, rafId, lastTime, keys, audioCtx, fireCooldown, waveTimer = null;
+    let enemyDir = 1;
+    let stopped = false;
     const ENEMY_COLS = 7, ENEMY_ROWS = 4;
 
     function beep(freq, dur, type = 'square', gain = 0.04) {
@@ -44,6 +46,7 @@ export default function initInvaders(container, controlsContainer) {
     }
 
     function spawnWave() {
+        if (stopped) return;
         enemies = [];
         const startY = 40 + wave * 10;
         for (let r = 0; r < ENEMY_ROWS; r++) {
@@ -76,6 +79,10 @@ export default function initInvaders(container, controlsContainer) {
         score = 0;
         lives = 3;
         wave = 1;
+        enemyDir = 1;
+        lastTime = null;
+        if (waveTimer !== null) window.clearTimeout(waveTimer);
+        waveTimer = null;
         keys = { left: false, right: false };
         fireCooldown = 0;
         spawnWave();
@@ -134,19 +141,24 @@ export default function initInvaders(container, controlsContainer) {
             // Collision joueur
             if (b.x > player.x && b.x < player.x + player.w && b.y > player.y && b.y < player.y + player.h) {
                 enemyBullets.splice(i, 1);
-                lives--;
+                lives = Math.max(0, lives - 1);
                 spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#ff4757', 20);
                 beep(150, 0.3, 'sawtooth', 0.08);
                 updateUI();
-                if (lives <= 0) { beep(80, 0.5, 'sawtooth', 0.1); }
+                if (lives <= 0) { beep(80, 0.5, 'sawtooth', 0.1); keys.left = false; keys.right = false; }
             }
         }
 
         // Enemies
         const alive = enemies.filter(e => e.alive);
         if (alive.length === 0) {
-            wave++;
-            setTimeout(() => spawnWave(), 500);
+            if (waveTimer === null) {
+                wave++;
+                waveTimer = window.setTimeout(() => {
+                    waveTimer = null;
+                    spawnWave();
+                }, 500);
+            }
             return;
         }
 
@@ -154,18 +166,18 @@ export default function initInvaders(container, controlsContainer) {
         const maxX = Math.max(...alive.map(e => e.x + e.w));
         const speed = (50 + wave * 15) * (1 + (1 - alive.length / (ENEMY_COLS * ENEMY_ROWS)) * 0.8);
 
-        let dirChange = false;
-        alive.forEach(e => {
-            e.x += speed * dt * (window._invDir || 1);
-            e.phase += dt * 4;
-        });
-        if (maxX > W - 20 && !window._invDir) { window._invDir = 1; alive.forEach(e => e.y += 20); }
-        else if (minX < 20 && window._invDir) { window._invDir = -1; alive.forEach(e => e.y += 20); }
-        if (window._invDir === undefined) window._invDir = 1;
+        const projectedMin = minX + speed * dt * enemyDir;
+        const projectedMax = maxX + speed * dt * enemyDir;
+        if ((enemyDir > 0 && projectedMax >= W - 12) || (enemyDir < 0 && projectedMin <= 12)) {
+            enemyDir *= -1;
+            alive.forEach(e => { e.y += 18; e.phase += dt * 4; });
+        } else {
+            alive.forEach(e => { e.x += speed * dt * enemyDir; e.phase += dt * 4; });
+        }
 
         // Enemy shots
         alive.forEach(e => {
-            if (Math.random() < 0.0008 * (1 + wave * 0.3)) {
+            if (Math.random() < (0.06 + wave * 0.012) * dt) {
                 enemyBullets.push({ x: e.x + e.w / 2, y: e.y + e.h, vy: 200 + wave * 30 });
             }
         });
@@ -340,18 +352,16 @@ export default function initInvaders(container, controlsContainer) {
     function bindHold(id, key) {
         const btn = document.getElementById(id);
         const start = (e) => { e.preventDefault(); keys[key] = true; };
-        const stop = (e) => { e.preventDefault(); keys[key] = false; };
-        btn.addEventListener('mousedown', start);
-        btn.addEventListener('mouseup', stop);
-        btn.addEventListener('mouseleave', stop);
-        btn.addEventListener('touchstart', start, { passive: false });
-        btn.addEventListener('touchend', stop, { passive: false });
+        const stop = () => { keys[key] = false; };
+        btn.addEventListener('pointerdown', start);
+        btn.addEventListener('pointerup', stop);
+        btn.addEventListener('pointercancel', stop);
+        btn.addEventListener('pointerleave', stop);
     }
 
     bindHold('invLeft', 'left');
     bindHold('invRight', 'right');
     document.getElementById('invFire').addEventListener('click', fire);
-    document.getElementById('invFire').addEventListener('touchstart', (e) => { e.preventDefault(); fire(); }, { passive: false });
     document.getElementById('invRestart').addEventListener('click', reset);
 
     function onKey(e) {
@@ -370,6 +380,14 @@ export default function initInvaders(container, controlsContainer) {
     rafId = requestAnimationFrame(loop);
 
     return {
-        stop() { cancelAnimationFrame(rafId); document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKeyUp); }
+        stop() {
+            stopped = true;
+            cancelAnimationFrame(rafId);
+            if (waveTimer !== null) window.clearTimeout(waveTimer);
+            waveTimer = null;
+            document.removeEventListener('keydown', onKey);
+            document.removeEventListener('keyup', onKeyUp);
+            if (audioCtx && audioCtx.state !== 'closed') audioCtx.close().catch(() => {});
+        }
     };
 }

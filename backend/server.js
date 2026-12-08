@@ -42,6 +42,12 @@ app.use(
     })
 );
 
+app.use((req, res, next) => {
+    if (req.method === "POST" && req.path === "/api/voice/generer") {
+        return express.json({ limit: "24kb" })(req, res, next);
+    }
+    return next();
+});
 app.use(express.json({ limit: "5kb" }));
 app.use(express.urlencoded({ extended: false, limit: "5kb" }));
 
@@ -58,6 +64,14 @@ const generalApiLimiter = rateLimit({
     standardHeaders: "draft-8",
     legacyHeaders: false,
     message: { error: "Trop de requêtes. Réessayez dans quelques minutes." }
+});
+
+const voiceGenerationLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: 20,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { error: "Limite de génération vocale atteinte. Réessayez plus tard." }
 });
 
 const connectionLimiter = rateLimit({
@@ -266,6 +280,7 @@ const startServer = (startBotFunc, sessionsMap) => {
     app.use("/video_downloader", express.static(path.join(__dirname, "..", "frontend", "public", "tools", "video")));
     app.get("/video_downloader.html", (req, res) => res.redirect("/tools/video/"));
 
+    app.use(["/api/voice/generer", "/api/voice/clone"], voiceGenerationLimiter);
     app.use(generalApiLimiter, require("./voice_studio/routes.js"));
     app.use("/tools/voice", express.static(path.join(__dirname, "..", "frontend", "public", "tools", "voice")));
     app.use("/voice_studio", express.static(path.join(__dirname, "..", "frontend", "public", "tools", "voice")));

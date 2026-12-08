@@ -11,10 +11,11 @@
 <script>
 (function(){
   var s = localStorage.getItem('marco-theme');
-  var d = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  document.documentElement.setAttribute('data-theme', s || (d ? 'dark' : 'light'));
+  document.documentElement.setAttribute('data-theme', s || 'dark');
 })();
 </script>
+<script data-marco-theme-sync>(function(){try{var t=localStorage.getItem('marco-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
+<link rel="stylesheet" href="/site-theme.css?v=20261207-1">
 </head>
 <body>
 

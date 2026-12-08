@@ -5,24 +5,24 @@
 /* ─── Design tokens ─── */
 :root {
   color-scheme: dark;
-  --bg: #0a0e1a;
-  --surface: #111827;
-  --surface-2: #1a2233;
+  --bg: #08111f;
+  --surface: #101d30;
+  --surface-2: #14243a;
   --surface-3: #232f45;
-  --text: #f1f5f9;
-  --text-soft: #94a3b8;
-  --text-muted: #64748b;
-  --border: #1e293b;
-  --border-hover: #334155;
-  --primary: #3b82f6;
-  --primary-dark: #1d4ed8;
+  --text: #f4f7fc;
+  --text-soft: #aab8cc;
+  --text-muted: #7f91aa;
+  --border: rgba(178,199,229,.14);
+  --border-hover: rgba(130,178,255,.42);
+  --primary: #82b2ff;
+  --primary-dark: #68e0d3;
   --accent-red: #ef4444;
   --accent-green: #10b981;
   --accent-orange: #f59e0b;
-  --accent-purple: #8b5cf6;
-  --radius: 14px;
-  --radius-sm: 10px;
-  --radius-xs: 7px;
+  --accent-purple: #b6a4ff;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --radius-xs: 8px;
   --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
   --shadow-md: 0 6px 20px rgba(0,0,0,0.4);
   --shadow-lg: 0 12px 40px rgba(0,0,0,0.5);
@@ -52,7 +52,7 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  background: var(--bg);
+  background: radial-gradient(ellipse at 12% 0%, rgba(130,178,255,.09), transparent 34%), radial-gradient(ellipse at 88% 18%, rgba(104,224,211,.07), transparent 30%), var(--bg);
   color: var(--text);
   min-height: 100vh;
   padding-bottom: env(safe-area-inset-bottom, 40px);
@@ -147,7 +147,7 @@ img, iframe { display: block; max-width: 100%; }
 .feature-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .btn-play-main {
   display: inline-flex; align-items: center; gap: 8px;
-  background: #fff; color: #0a0e1a;
+  background: linear-gradient(120deg, #91baff, #6be1d5); color: #071323;
   padding: 12px 22px; border-radius: var(--radius-xs); border: none;
   font-size: 0.9rem; font-weight: 700; transition: var(--transition);
 }
@@ -251,7 +251,7 @@ img, iframe { display: block; max-width: 100%; }
   color: #fff; display: inline-flex; align-items: center; gap: 3px;
   backdrop-filter: blur(4px);
 }
-.film-badge.live { background: rgba(239,68,68,0.95); animation: pulseLive 1.5s infinite; }
+.film-badge.live { background: rgba(104,224,211,0.92); color: #071323; animation: pulseLive 1.5s infinite; }
 .film-badge.hd { background: rgba(59,130,246,0.95); }
 .film-badge.new { background: rgba(16,185,129,0.95); }
 .film-badge.top { background: rgba(245,158,11,0.95); }

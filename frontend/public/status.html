@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="light">
+<html lang="fr" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,8 +10,7 @@
     <script>
         (function() {
             const saved = localStorage.getItem('marco-theme');
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+            document.documentElement.setAttribute('data-theme', saved || 'dark');
         })();
     </script>
     <style>
@@ -29,14 +28,14 @@
             --shadow: 0 10px 40px rgba(13,110,253,0.10);
         }
         [data-theme="dark"] {
-            --primary: #3b82f6;
-            --bg: #0a0e1a;
-            --surface: #111827;
-            --text: #f1f5f9;
-            --text-soft: #cbd5e1;
-            --text-muted: #64748b;
-            --border: #1e293b;
-            --shadow: 0 10px 40px rgba(0,0,0,0.5);
+            --primary: #82b2ff;
+            --bg: #08111f;
+            --surface: rgba(16,29,48,0.88);
+            --text: #f4f7fc;
+            --text-soft: #aab8cc;
+            --text-muted: #7f91aa;
+            --border: rgba(178,199,229,0.14);
+            --shadow: 0 10px 40px rgba(0,0,0,0.35);
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -50,10 +49,13 @@
             padding: 20px;
             transition: background-color 0.3s ease, color 0.3s ease;
         }
+        [data-theme="dark"] body {
+            background: radial-gradient(ellipse at 15% 10%, rgba(76,133,218,0.16), transparent 42%), radial-gradient(ellipse at 85% 90%, rgba(51,190,177,0.12), transparent 40%), var(--bg);
+        }
         .container {
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 20px;
+            border-radius: 24px;
             padding: 40px;
             max-width: 560px;
             width: 100%;
@@ -141,7 +143,7 @@
             align-items: center;
             gap: 8px;
             padding: 10px 18px;
-            border-radius: 10px;
+            border-radius: 12px;
             font-size: 0.86rem;
             font-weight: 600;
             text-decoration: none;
@@ -150,12 +152,12 @@
             border: 1px solid var(--border);
         }
         .btn-primary {
-            background: var(--primary);
-            color: #fff;
-            border-color: var(--primary);
+            background: linear-gradient(120deg, #91baff, #6be1d5);
+            color: #071323;
+            border-color: transparent;
         }
         .btn-primary:hover {
-            background: #0a4db3;
+            background: linear-gradient(120deg, #91baff, #6be1d5);
             transform: translateY(-2px);
         }
         .btn-outline {
@@ -195,6 +197,8 @@
             font-family: 'JetBrains Mono', monospace;
         }
     </style>
+<script data-marco-theme-sync>(function(){try{var t=localStorage.getItem('marco-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
+<link rel="stylesheet" href="/site-theme.css?v=20261207-1">
 </head>
 <body>
     <div class="container">

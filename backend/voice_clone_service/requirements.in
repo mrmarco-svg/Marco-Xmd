@@ -1,0 +1,8 @@
+# Dépendances isolées du worker de clonage Qwen3-TTS; ne sont pas ajoutées au build web principal.
+qwen-tts==0.1.1
+fastapi==0.115.12
+uvicorn==0.34.0
+numpy==2.2.3
+soundfile==0.13.1
+torch==2.6.0
+torchaudio==2.6.0

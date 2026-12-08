@@ -1,11 +1,13 @@
 export default function init2048(container, controlsContainer) {
     container.innerHTML = `
-        <div id="g2048Score" style="text-align:center; margin-bottom:12px; font-family:'JetBrains Mono',monospace; font-size:15px; color:var(--text); font-weight:700;">Score: 0 · Meilleur: 0</div>
+        <div id="g2048Score" role="status" aria-live="polite" style="text-align:center; margin-bottom:12px; font-family:'JetBrains Mono',monospace; font-size:15px; color:var(--text); font-weight:700;">Score: 0 · Meilleur: 0</div>
         <div id="g2048Board" style="display:grid; grid-template-columns:repeat(4, 75px); grid-template-rows:repeat(4, 75px); gap:8px; justify-content:center; background:var(--surface-alt); padding:8px; border-radius:14px; touch-action:none; user-select:none;"></div>
     `;
     controlsContainer.innerHTML = `<button id="g2048Restart" style="margin-top:12px; padding:10px; width:100%; border-radius:10px; background:var(--surface-alt); color:var(--text); border:1px solid var(--border); font-weight:700; cursor:pointer;">🔄 Nouvelle partie</button>`;
 
-    let grid, score, best = parseInt(localStorage.getItem('2048_best') || '0');
+    let grid, score, won = false, gameover = false;
+    let best = 0;
+    try { best = Math.max(0, parseInt(localStorage.getItem('2048_best') || '0', 10) || 0); } catch {}
 
     const COLORS = {
         2: '#eee4da', 4: '#ede0c8', 8: '#f2b179', 16: '#f59563',
@@ -16,6 +18,8 @@ export default function init2048(container, controlsContainer) {
     function reset() {
         grid = Array.from({ length: 4 }, () => Array(4).fill(0));
         score = 0;
+        won = false;
+        gameover = false;
         spawn(); spawn();
         draw();
     }
@@ -49,10 +53,12 @@ export default function init2048(container, controlsContainer) {
                 b.appendChild(cell);
             });
         });
-        document.getElementById('g2048Score').textContent = `Score: ${score} · Meilleur: ${best}`;
+        const ending = gameover ? ' · Partie terminée' : won ? ' · 2048 atteint ! Continuez ou recommencez' : '';
+        document.getElementById('g2048Score').textContent = `Score: ${score} · Meilleur: ${best}${ending}`;
     }
 
     function move(dir) {
+        if (gameover) return;
         const old = JSON.stringify(grid);
         let rotated = grid.map(r => [...r]);
         for (let t = 0; t < dir; t++) {
@@ -76,9 +82,25 @@ export default function init2048(container, controlsContainer) {
         grid = rotated;
         if (JSON.stringify(grid) !== old) {
             spawn();
-            if (score > best) { best = score; localStorage.setItem('2048_best', best); }
+            if (!won && grid.some(row => row.some(value => value >= 2048))) won = true;
+            if (score > best) {
+                best = score;
+                try { localStorage.setItem('2048_best', String(best)); } catch {}
+            }
+            if (!hasMoves()) gameover = true;
             draw();
         }
+    }
+
+    function hasMoves() {
+        for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 4; c++) {
+                if (grid[r][c] === 0) return true;
+                if (c < 3 && grid[r][c] === grid[r][c + 1]) return true;
+                if (r < 3 && grid[r][c] === grid[r + 1][c]) return true;
+            }
+        }
+        return false;
     }
 
     // Swipe
