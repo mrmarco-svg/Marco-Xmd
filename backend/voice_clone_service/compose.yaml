@@ -1,0 +1,25 @@
+services:
+  voice-clone:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      QWEN_DEVICE: cuda:0
+      HF_HOME: /model-cache/huggingface
+      QWEN_MODEL_ID: Qwen/Qwen3-TTS-12Hz-0.6B-Base
+      QWEN_MODEL_REVISION: 5d83992436eae1d760afd27aff78a71d676296fc
+    volumes:
+      - qwen-model-cache:/model-cache
+    expose:
+      - "8020"
+    gpus: all
+    networks:
+      - voice-private
+
+volumes:
+  qwen-model-cache:
+
+networks:
+  voice-private:
+    driver: bridge

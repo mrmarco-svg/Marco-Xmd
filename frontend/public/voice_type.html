@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="light">
+<html lang="fr" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
@@ -10,8 +10,7 @@
     <script>
         (function() {
             const saved = localStorage.getItem('marco-theme');
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+            document.documentElement.setAttribute('data-theme', saved || 'dark');
         })();
     </script>
     <style>
@@ -26,10 +25,10 @@
             --shadow-lg: 0 10px 40px rgba(13,110,253,0.10);
         }
         [data-theme="dark"] {
-            --primary: #3b82f6; --primary-light: #60a5fa; --primary-dark: #1d4ed8;
-            --bg: #0a0e1a; --surface: #111827; --surface-alt: #1e293b;
-            --text: #f1f5f9; --text-soft: #cbd5e1; --text-muted: #64748b;
-            --border: #1e293b; --border-hover: #334155;
+            --primary: #82b2ff; --primary-light: #68e0d3; --primary-dark: #68e0d3;
+            --bg: #08111f; --surface: #101d30; --surface-alt: #14243a;
+            --text: #f4f7fc; --text-soft: #aab8cc; --text-muted: #7f91aa;
+            --border: rgba(178,199,229,.14); --border-hover: rgba(178,199,229,.3);
             --shadow: 0 1px 3px rgba(0,0,0,0.4), 0 4px 12px rgba(0,0,0,0.3);
             --shadow-lg: 0 10px 40px rgba(0,0,0,0.5);
         }
@@ -42,6 +41,10 @@
             padding-bottom: 60px;
             transition: background-color 0.3s, color 0.3s;
         }
+        [data-theme="dark"] body {
+            background: radial-gradient(ellipse at 12% 0%, rgba(82,143,255,.14), transparent 38%),
+                        radial-gradient(ellipse at 88% 18%, rgba(66,210,195,.11), transparent 34%), var(--bg);
+        }
         .navbar {
             background: var(--surface);
             border-bottom: 1px solid var(--border);
@@ -49,6 +52,7 @@
             position: sticky; top: 0; z-index: 100;
             box-shadow: var(--shadow);
         }
+        [data-theme="dark"] .navbar { background: rgba(16,29,48,.86); backdrop-filter: blur(16px); }
         .navbar-inner {
             max-width: 900px; margin: 0 auto;
             display: flex; justify-content: space-between; align-items: center;
@@ -106,8 +110,8 @@
             position: absolute;
             top: -50%; right: -50%;
             width: 200%; height: 200%;
-            background: radial-gradient(circle at 30% 30%, rgba(13,110,253,0.06) 0%, transparent 40%),
-                        radial-gradient(circle at 70% 70%, rgba(59,130,246,0.04) 0%, transparent 40%);
+            background: radial-gradient(circle at 30% 30%, rgba(130,178,255,0.11) 0%, transparent 40%),
+                        radial-gradient(circle at 70% 70%, rgba(104,224,211,0.08) 0%, transparent 40%);
             pointer-events: none;
         }
 
@@ -146,8 +150,8 @@
             align-items: center;
             gap: 8px;
             padding: 6px 16px;
-            background: var(--warning);
-            color: #fff;
+            background: var(--primary-light);
+            color: #071323;
             border-radius: 20px;
             font-size: 0.75rem;
             font-weight: 700;
@@ -211,8 +215,8 @@
             align-items: center;
             gap: 10px;
             padding: 14px 28px;
-            background: var(--primary);
-            color: #fff;
+            background: linear-gradient(120deg, #91baff, #6be1d5);
+            color: #071323;
             border: none;
             border-radius: var(--radius-sm);
             font-size: 0.95rem;
@@ -249,6 +253,10 @@
             background: var(--surface-alt);
             border-color: var(--border-hover);
         }
+        .nav-btn:focus-visible, .theme-toggle:focus-visible, .btn-primary:focus-visible, .btn-outline:focus-visible {
+            outline: 2px solid var(--primary-light);
+            outline-offset: 3px;
+        }
 
         .footer {
             text-align: center;
@@ -268,6 +276,8 @@
             .coming-icon { width: 80px; height: 80px; font-size: 2rem; }
         }
     </style>
+<script data-marco-theme-sync>(function(){try{var t=localStorage.getItem('marco-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
+<link rel="stylesheet" href="/site-theme.css?v=20261207-1">
 </head>
 <body>
 

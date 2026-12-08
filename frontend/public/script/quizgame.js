@@ -35,7 +35,7 @@ export default function initQuizGame(container, controlsContainer) {
         { q: "Quelle est la monnaie du Japon ?", a: ["Won", "Yuan", "Yen", "Baht"], correct: 2 }
     ];
 
-    let score = 0, qNum = 0, currentQ, shuffledQuestions, answered = false;
+    let score = 0, qNum = 0, currentQ, shuffledQuestions, answered = false, nextTimer = null;
     let totalQuestions = 10;
 
     function shuffle(a) {
@@ -48,6 +48,8 @@ export default function initQuizGame(container, controlsContainer) {
     }
 
     function start() {
+        if (nextTimer !== null) window.clearTimeout(nextTimer);
+        nextTimer = null;
         score = 0; qNum = 0; answered = false;
         shuffledQuestions = shuffle(questions).slice(0, totalQuestions);
         document.getElementById('quizScore').textContent = '0';
@@ -96,6 +98,7 @@ export default function initQuizGame(container, controlsContainer) {
                 font-family:inherit;
             `;
             btn.innerHTML = `<span style="font-size:1.4rem; color:var(--primary);">${letters[i]}</span> <span>${ans.txt}</span>`;
+            btn.dataset.correct = String(ans.correct);
             btn.addEventListener('mouseenter', () => { if (!answered) btn.style.borderColor = 'var(--primary)'; });
             btn.addEventListener('mouseleave', () => { if (!answered) btn.style.borderColor = 'var(--border)'; });
             btn.addEventListener('click', () => answer(ans.correct, btn));
@@ -121,9 +124,13 @@ export default function initQuizGame(container, controlsContainer) {
             // Montrer la bonne réponse
             const answers = document.querySelectorAll('#quizAnswers button');
             answers.forEach(b => {
-                // On ne sait pas laquelle est la bonne ici, donc on désactive les autres
                 b.style.pointerEvents = 'none';
-                b.style.opacity = '0.5';
+                if (b.dataset.correct === 'true') {
+                    b.style.background = 'rgba(16,185,129,0.15)';
+                    b.style.borderColor = 'var(--success)';
+                    b.style.color = 'var(--success)';
+                    b.style.opacity = '1';
+                } else b.style.opacity = '0.5';
             });
             btn.style.opacity = '1';
         }
@@ -133,7 +140,7 @@ export default function initQuizGame(container, controlsContainer) {
         });
 
         qNum++;
-        setTimeout(nextQuestion, 900);
+        nextTimer = window.setTimeout(() => { nextTimer = null; nextQuestion(); }, 900);
     }
 
     function endGame() {
@@ -163,5 +170,5 @@ export default function initQuizGame(container, controlsContainer) {
     document.getElementById('quizRestart').addEventListener('click', start);
     start();
 
-    return { stop() {} };
+    return { stop() { if (nextTimer !== null) window.clearTimeout(nextTimer); nextTimer = null; } };
 }

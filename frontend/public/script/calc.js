@@ -1,21 +1,19 @@
 export default function initCalc(container, controlsContainer) {
     container.innerHTML = `
-        <div style="max-width:340px; margin:0 auto;">
-            <div id="calcDisplay" style="background:var(--surface-alt); border:1px solid var(--border); border-radius:14px; padding:20px; text-align:right; margin-bottom:14px;">
-                <div id="calcExpr" style="font-family:'JetBrains Mono',monospace; font-size:0.85rem; color:var(--text-muted); min-height:18px; word-break:break-all;"></div>
-                <div id="calcResult" style="font-family:'JetBrains Mono',monospace; font-size:2rem; font-weight:800; color:var(--primary); margin-top:4px; word-break:break-all;">0</div>
+        <div style="max-width:340px;margin:0 auto">
+            <div style="background:var(--surface-alt);border:1px solid var(--border);border-radius:14px;padding:20px;text-align:right;margin-bottom:14px;overflow:hidden">
+                <div id="calcExpr" aria-live="polite" style="font-family:'JetBrains Mono',monospace;font-size:.85rem;color:var(--text-muted);min-height:18px;word-break:break-all"></div>
+                <div id="calcResult" role="status" aria-live="polite" style="font-family:'JetBrains Mono',monospace;font-size:2rem;font-weight:800;color:var(--primary);margin-top:4px;word-break:break-all">0</div>
             </div>
-            <div id="calcPad" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:8px;"></div>
+            <div id="calcPad" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"></div>
         </div>
     `;
-    controlsContainer.innerHTML = '';
-
-    let expr = '', result = '0', lastAns = '0';
+    controlsContainer.replaceChildren();
 
     const buttons = [
         { label: 'C', type: 'clear', color: 'var(--warning)' },
         { label: '⌫', type: 'back', color: 'var(--warning)' },
-        { label: '%', type: 'op', color: 'var(--primary)' },
+        { label: '%', type: 'percent', color: 'var(--primary)' },
         { label: '÷', type: 'op', color: 'var(--primary)' },
         { label: '7', type: 'num' }, { label: '8', type: 'num' }, { label: '9', type: 'num' },
         { label: '×', type: 'op', color: 'var(--primary)' },
@@ -27,108 +25,150 @@ export default function initCalc(container, controlsContainer) {
         { label: '0', type: 'num' }, { label: '.', type: 'dot' },
         { label: '=', type: 'eq', color: 'var(--success)', wide: true }
     ];
+    let input = '0', accumulator = null, pendingOp = null;
+    let replaceInput = true, expression = '', error = false;
+    const exprEl = container.querySelector('#calcExpr');
+    const resultEl = container.querySelector('#calcResult');
+    const pad = container.querySelector('#calcPad');
 
-    function buildPad() {
-        const pad = document.getElementById('calcPad');
-        pad.innerHTML = '';
-        buttons.forEach(b => {
-            const btn = document.createElement('button');
-            btn.textContent = b.label;
-            const isNum = b.type === 'num' || b.type === 'dot';
-            btn.style.cssText = `
-                padding:20px;
-                border-radius:14px;
-                border:none;
-                font-size:1.3rem;
-                font-weight:700;
-                cursor:pointer;
-                font-family:'JetBrains Mono',monospace;
-                background:${b.type === 'eq' ? 'linear-gradient(135deg, var(--success), #059669)' : b.color || (isNum ? 'var(--surface-alt)' : 'var(--primary)')};
-                color:${b.type === 'eq' || !isNum ? '#fff' : 'var(--text)'};
-                box-shadow:0 3px 8px rgba(0,0,0,0.1);
-                transition:transform 0.1s;
-                ${b.wide ? 'grid-column:span 2;' : ''}
-            `;
-            btn.addEventListener('mousedown', () => btn.style.transform = 'scale(0.95)');
-            btn.addEventListener('mouseup', () => btn.style.transform = 'scale(1)');
-            btn.addEventListener('click', () => handleClick(b));
-            btn.addEventListener('touchstart', (e) => { e.preventDefault(); btn.style.transform = 'scale(0.95)'; }, { passive: false });
-            btn.addEventListener('touchend', (e) => { e.preventDefault(); btn.style.transform = 'scale(1)'; handleClick(b); }, { passive: false });
-            pad.appendChild(btn);
-        });
+    function format(value) {
+        if (!Number.isFinite(value)) throw new Error('Résultat non fini');
+        const rounded = Number(value.toPrecision(12));
+        return Object.is(rounded, -0) ? '0' : String(rounded);
     }
-
-    function updateDisplay() {
-        document.getElementById('calcExpr').textContent = expr || '';
-        document.getElementById('calcResult').textContent = result;
+    function apply(left, op, right) {
+        let value;
+        if (op === '+') value = left + right;
+        else if (op === '-') value = left - right;
+        else if (op === '×') value = left * right;
+        else if (op === '÷') {
+            if (right === 0) throw new Error('Division par zéro');
+            value = left / right;
+        } else throw new Error('Opération inconnue');
+        return Number(format(value));
     }
-
-    function handleClick(b) {
-        switch (b.type) {
-            case 'num':
-                if (result === '0' && expr === '') result = b.label;
-                else result += b.label;
-                break;
-            case 'dot':
-                if (!result.includes('.')) result += '.';
-                break;
-            case 'op':
-                if (expr !== '' && /[+\-×÷%]\s?$/.test(expr)) {
-                    expr = expr.slice(0, -2) + ' ' + b.label + ' ';
-                } else {
-                    expr += (expr ? ' ' : '') + result + ' ' + b.label + ' ';
-                    result = '0';
-                }
-                break;
-            case 'clear':
-                expr = ''; result = '0';
-                break;
-            case 'back':
-                if (result.length > 1) result = result.slice(0, -1);
-                else result = '0';
-                break;
-            case 'sign':
-                if (result.startsWith('-')) result = result.slice(1);
-                else if (result !== '0') result = '-' + result;
-                break;
-            case 'eq':
-                try {
-                    const fullExpr = expr + result;
-                    const cleaned = fullExpr
-                        .replace(/×/g, '*').replace(/÷/g, '/').replace(/%/g, '/100');
-                    const r = eval(cleaned);
-                    if (r === undefined || isNaN(r) || !isFinite(r)) throw new Error('Invalide');
-                    lastAns = String(Math.round(r * 1e10) / 1e10);
-                    document.getElementById('calcExpr').textContent = fullExpr + ' =';
-                    result = lastAns;
-                    expr = '';
-                    updateDisplay();
-                    return;
-                } catch {
-                    result = 'Erreur';
-                }
-                break;
+    function update() {
+        exprEl.textContent = expression;
+        resultEl.textContent = error ? 'Erreur' : input;
+    }
+    function showError() {
+        error = true;
+        input = '0'; accumulator = null; pendingOp = null;
+        expression = 'Erreur de calcul'; replaceInput = true;
+        update();
+    }
+    function recover() {
+        if (!error) return;
+        input = '0'; accumulator = null; pendingOp = null;
+        expression = ''; replaceInput = true; error = false;
+    }
+    function clear() {
+        input = '0'; accumulator = null; pendingOp = null;
+        expression = ''; replaceInput = true; error = false;
+        update();
+    }
+    function digit(value) {
+        recover();
+        if (replaceInput) { input = value; replaceInput = false; }
+        else if (input.length < 16) input = input === '0' ? value : input + value;
+        update();
+    }
+    function decimal() {
+        recover();
+        if (replaceInput) { input = '0.'; replaceInput = false; }
+        else if (!input.includes('.')) input += '.';
+        update();
+    }
+    function operator(op) {
+        recover();
+        const value = Number(input);
+        if (!Number.isFinite(value)) return showError();
+        if (pendingOp && !replaceInput) {
+            try { accumulator = apply(accumulator, pendingOp, value); }
+            catch { return showError(); }
+            input = format(accumulator);
+        } else if (accumulator === null || !pendingOp) accumulator = value;
+        pendingOp = op;
+        expression = `${format(accumulator)} ${op}`;
+        replaceInput = true;
+        update();
+    }
+    function equals() {
+        recover();
+        if (!pendingOp || accumulator === null || replaceInput) return;
+        const fullExpression = `${format(accumulator)} ${pendingOp} ${input} =`;
+        try {
+            input = format(apply(accumulator, pendingOp, Number(input)));
+            expression = fullExpression;
+            accumulator = null; pendingOp = null; replaceInput = true;
+            update();
+        } catch { showError(); }
+    }
+    function percent() {
+        recover();
+        const value = Number(input);
+        const converted = pendingOp === '+' || pendingOp === '-'
+            ? (accumulator * value) / 100
+            : value / 100;
+        try { input = format(converted); replaceInput = false; update(); }
+        catch { showError(); }
+    }
+    function backspace() {
+        recover();
+        if (replaceInput && pendingOp) {
+            pendingOp = null; accumulator = null; expression = '';
+            input = '0'; replaceInput = false;
+        } else {
+            replaceInput = false;
+            input = input.length <= 1 || (input.length === 2 && input.startsWith('-')) ? '0' : input.slice(0, -1);
         }
-        updateDisplay();
+        update();
+    }
+    function sign() {
+        recover();
+        if (input !== '0') input = input.startsWith('-') ? input.slice(1) : `-${input}`;
+        replaceInput = false;
+        update();
+    }
+    function handle(button) {
+        if (button.type === 'num') digit(button.label);
+        else if (button.type === 'dot') decimal();
+        else if (button.type === 'op') operator(button.label);
+        else if (button.type === 'eq') equals();
+        else if (button.type === 'percent') percent();
+        else if (button.type === 'back') backspace();
+        else if (button.type === 'sign') sign();
+        else if (button.type === 'clear') clear();
     }
 
-    function onKey(e) {
-        if (e.key >= '0' && e.key <= '9') handleClick({ type: 'num', label: e.key });
-        else if (e.key === '.') handleClick({ type: 'dot' });
-        else if (e.key === '+') handleClick({ type: 'op', label: '+' });
-        else if (e.key === '-') handleClick({ type: 'op', label: '-' });
-        else if (e.key === '*') handleClick({ type: 'op', label: '×' });
-        else if (e.key === '/') { e.preventDefault(); handleClick({ type: 'op', label: '÷' }); }
-        else if (e.key === 'Enter' || e.key === '=') handleClick({ type: 'eq' });
-        else if (e.key === 'Backspace') handleClick({ type: 'back' });
-        else if (e.key === 'Escape') handleClick({ type: 'clear' });
+    buttons.forEach(button => {
+        const element = document.createElement('button');
+        element.type = 'button';
+        element.textContent = button.label;
+        element.setAttribute('aria-label', button.label === '⌫' ? 'Effacer le dernier chiffre' : button.label);
+        const numeric = button.type === 'num' || button.type === 'dot';
+        element.style.cssText = `padding:20px;border-radius:14px;border:none;font-size:1.3rem;font-weight:700;cursor:pointer;font-family:'JetBrains Mono',monospace;touch-action:manipulation;background:${button.type === 'eq' ? 'linear-gradient(135deg,var(--success),#059669)' : button.color || (numeric ? 'var(--surface-alt)' : 'var(--primary)')};color:${button.type === 'eq' || !numeric ? '#fff' : 'var(--text)'};box-shadow:0 3px 8px rgba(0,0,0,.1);transition:transform .1s;${button.wide ? 'grid-column:span 2;' : ''}`;
+        element.addEventListener('pointerdown', () => { element.style.transform = 'scale(.96)'; });
+        element.addEventListener('pointerup', () => { element.style.transform = 'scale(1)'; });
+        element.addEventListener('pointercancel', () => { element.style.transform = 'scale(1)'; });
+        // A single click handler serves mouse, keyboard activation and touch-generated clicks.
+        element.addEventListener('click', () => handle(button));
+        pad.appendChild(element);
+    });
+    function onKey(event) {
+        if (!container.isConnected || container.closest('.modal')?.classList.contains('active') === false) return;
+        const key = event.key;
+        let handled = true;
+        if (/^[0-9]$/.test(key)) digit(key);
+        else if (key === '.' || key === ',') decimal();
+        else if (['+', '-', '*', '/'].includes(key)) operator(({ '*': '×', '/': '÷' })[key] || key);
+        else if (key === 'Enter' || key === '=') equals();
+        else if (key === 'Backspace') backspace();
+        else if (key === 'Escape' || key === 'Delete') clear();
+        else handled = false;
+        if (handled) event.preventDefault();
     }
     document.addEventListener('keydown', onKey);
-
-    buildPad();
-    updateDisplay();
-
-    return {
-        stop() { document.removeEventListener('keydown', onKey); }
-    };
+    update();
+    return { stop() { document.removeEventListener('keydown', onKey); } };
 }

@@ -86,9 +86,17 @@ export default function initTetris(container, controlsContainer) {
     }
 
     function merge() {
-        for (let r = 0; r < current.shape.length; r++)
-            for (let c = 0; c < current.shape[r].length; c++)
-                if (current.shape[r][c]) grid[posY + r][posX + c] = current.color;
+        for (let r = 0; r < current.shape.length; r++) {
+            for (let c = 0; c < current.shape[r].length; c++) {
+                if (!current.shape[r][c]) continue;
+                const y = posY + r;
+                if (y < 0) {
+                    gameover = true;
+                    return;
+                }
+                grid[y][posX + c] = current.color;
+            }
+        }
 
         // Clear lines
         let cleared = 0;

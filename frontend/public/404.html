@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="light">
+<html lang="fr" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,32 +10,31 @@
     <script>
         (function() {
             const saved = localStorage.getItem('marco-theme');
-            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+            document.documentElement.setAttribute('data-theme', saved || 'dark');
         })();
     </script>
     <style>
         :root {
-            --primary: #0d6efd;
-            --primary-light: #3b82f6;
-            --bg: #f8fafc;
-            --surface: #ffffff;
-            --text: #0f172a;
-            --text-soft: #475569;
-            --text-muted: #94a3b8;
-            --border: #e2e8f0;
-            --shadow: 0 10px 40px rgba(13,110,253,0.10);
+            --primary: #82b2ff;
+            --primary-light: #68e0d3;
+            --bg: #08111f;
+            --surface: #101d30;
+            --text: #f4f7fc;
+            --text-soft: #aab8cc;
+            --text-muted: #7f91aa;
+            --border: rgba(178,199,229,.14);
+            --shadow: 0 20px 60px rgba(0,0,0,.28);
         }
         [data-theme="dark"] {
-            --primary: #3b82f6;
-            --primary-light: #60a5fa;
-            --bg: #0a0e1a;
-            --surface: #111827;
-            --text: #f1f5f9;
-            --text-soft: #cbd5e1;
-            --text-muted: #64748b;
-            --border: #1e293b;
-            --shadow: 0 10px 40px rgba(0,0,0,0.5);
+            --primary: #82b2ff;
+            --primary-light: #68e0d3;
+            --bg: #08111f;
+            --surface: #101d30;
+            --text: #f4f7fc;
+            --text-soft: #aab8cc;
+            --text-muted: #7f91aa;
+            --border: rgba(178,199,229,.14);
+            --shadow: 0 20px 60px rgba(0,0,0,.28);
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -57,8 +56,8 @@
             position: absolute;
             top: -50%; left: -50%;
             width: 200%; height: 200%;
-            background: radial-gradient(circle at 30% 30%, rgba(13,110,253,0.08) 0%, transparent 30%),
-                        radial-gradient(circle at 70% 70%, rgba(59,130,246,0.06) 0%, transparent 30%);
+            background: radial-gradient(circle at 30% 30%, rgba(130,178,255,.14) 0%, transparent 30%),
+                        radial-gradient(circle at 70% 70%, rgba(104,224,211,.10) 0%, transparent 30%);
             animation: bgMove 20s linear infinite;
             pointer-events: none;
             z-index: 0;
@@ -72,7 +71,7 @@
             z-index: 1;
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 20px;
+            border-radius: 24px;
             padding: 50px 40px;
             max-width: 520px;
             width: 100%;
@@ -89,7 +88,7 @@
             font-size: clamp(5rem, 15vw, 8rem);
             font-weight: 900;
             letter-spacing: -4px;
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            background: linear-gradient(120deg, #91baff 0%, #6be1d5 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
@@ -98,8 +97,8 @@
             animation: codePulse 3s ease-in-out infinite;
         }
         @keyframes codePulse {
-            0%, 100% { filter: drop-shadow(0 0 15px rgba(13,110,253,0.3)); }
-            50% { filter: drop-shadow(0 0 30px rgba(13,110,253,0.5)); }
+            0%, 100% { filter: drop-shadow(0 0 15px rgba(130,178,255,.3)); }
+            50% { filter: drop-shadow(0 0 30px rgba(130,178,255,.5)); }
         }
         .error-icon {
             font-size: 2rem;
@@ -140,7 +139,7 @@
             align-items: center;
             gap: 8px;
             padding: 12px 22px;
-            border-radius: 10px;
+            border-radius: 12px;
             font-size: 0.9rem;
             font-weight: 600;
             text-decoration: none;
@@ -149,14 +148,14 @@
             border: none;
         }
         .btn-primary {
-            background: var(--primary);
-            color: #fff;
-            box-shadow: 0 4px 14px rgba(13,110,253,0.3);
+            background: linear-gradient(120deg, #91baff, #6be1d5);
+            color: #071323;
+            box-shadow: 0 4px 14px rgba(130,178,255,.22);
         }
         .btn-primary:hover {
-            background: #0a4db3;
+            background: linear-gradient(120deg, #82b2ff, #68e0d3);
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(13,110,253,0.4);
+            box-shadow: 0 6px 20px rgba(130,178,255,.3);
         }
         .btn-outline {
             background: var(--surface);
@@ -181,7 +180,17 @@
             text-decoration: none;
         }
         .footer-note a:hover { text-decoration: underline; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
     </style>
+<script data-marco-theme-sync>(function(){try{var t=localStorage.getItem('marco-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
+<link rel="stylesheet" href="/site-theme.css?v=20261207-1">
 </head>
 <body>
     <div class="container">

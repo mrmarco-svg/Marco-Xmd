@@ -1,22 +1,21 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="light">
+<html lang="fr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>MarcoVoice Studio | MARCO-XMD</title>
+<title>MarcoVoice Creator | MARCO-XMD</title>
 <link rel="icon" type="image/png" href="/media/logo512.png">
 <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script>
 (function(){
   var s = localStorage.getItem('marco-theme');
-  var d = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  document.documentElement.setAttribute('data-theme', s || (d ? 'dark' : 'light'));
+  document.documentElement.setAttribute('data-theme', s || 'dark');
 })();
 </script>
 <style>
-:root{--primary:#0d6efd;--primary-light:#3b82f6;--primary-dark:#0a4db3;--bg:#f8fafc;--surface:#fff;--surface-alt:#f1f5f9;--text:#0f172a;--text-soft:#475569;--text-muted:#94a3b8;--border:#e2e8f0;--border-hover:#cbd5e1;--success:#10b981;--warning:#f59e0b;--danger:#ef4444;--radius:12px;--radius-sm:8px;--shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04);--shadow-lg:0 10px 40px rgba(13,110,253,.10)}
-[data-theme="dark"]{--primary:#3b82f6;--primary-light:#60a5fa;--primary-dark:#1d4ed8;--bg:#0a0e1a;--surface:#111827;--surface-alt:#1e293b;--text:#f1f5f9;--text-soft:#cbd5e1;--text-muted:#64748b;--border:#1e293b;--border-hover:#334155;--shadow:0 1px 3px rgba(0,0,0,.4),0 4px 12px rgba(0,0,0,.3);--shadow-lg:0 10px 40px rgba(0,0,0,.5)}
+:root{--primary:#0d6efd;--primary-light:#3b82f6;--primary-dark:#0a4db3;--bg:#f8fafc;--surface:#fff;--surface-alt:#f1f5f9;--text:#0f172a;--text-soft:#475569;--text-muted:#94a3b8;--border:#e2e8f0;--border-hover:#cbd5e1;--success:#10b981;--warning:#f59e0b;--danger:#ef4444;--radius:20px;--radius-sm:11px;--shadow:0 1px 3px rgba(0,0,0,.06),0 4px 12px rgba(0,0,0,.04);--shadow-lg:0 10px 40px rgba(13,110,253,.10)}
+[data-theme="dark"]{--primary:#82b2ff;--primary-light:#68e0d3;--primary-dark:#6be1d5;--bg:#08111f;--surface:#101d30;--surface-alt:#14243a;--text:#f4f7fc;--text-soft:#aab8cc;--text-muted:#7f91aa;--border:rgba(178,199,229,.14);--border-hover:rgba(178,199,229,.28);--success:#68e0d3;--warning:#f59e0b;--danger:#ef6c78;--shadow:0 12px 32px rgba(0,0,0,.3);--shadow-lg:0 18px 48px rgba(0,0,0,.4)}
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:60px;transition:.3s}
 .navbar{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 24px;position:sticky;top:0;z-index:100;box-shadow:var(--shadow)}
@@ -37,10 +36,10 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-h
 [data-theme="dark"] .theme-toggle .icon-moon{opacity:0;transform:rotate(-180deg) scale(0)}
 .container{max-width:800px;margin:0 auto;padding:30px 20px}
 .page-hero{text-align:center;margin-bottom:30px}
-.page-hero .ph-icon{width:70px;height:70px;border-radius:20px;background:linear-gradient(135deg,var(--primary),var(--primary-light));display:inline-flex;align-items:center;justify-content:center;font-size:1.8rem;color:#fff;box-shadow:0 15px 40px rgba(13,110,253,.3);margin-bottom:16px}
+.page-hero .ph-icon{width:70px;height:70px;border-radius:20px;background:linear-gradient(135deg,var(--primary),var(--primary-light));display:inline-flex;align-items:center;justify-content:center;font-size:1.8rem;color:#071323;box-shadow:0 15px 40px rgba(130,178,255,.22);margin-bottom:16px}
 .page-hero h2{font-size:1.6rem;font-weight:800;letter-spacing:-.5px;margin-bottom:8px}
 .page-hero p{color:var(--text-soft);font-size:.95rem;max-width:520px;margin:0 auto}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:20px;box-shadow:var(--shadow)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:24px;margin-bottom:20px;box-shadow:var(--shadow)}
 .form-group{margin-bottom:18px;text-align:left}
 .form-label{display:block;font-size:.85rem;font-weight:600;color:var(--text-soft);margin-bottom:8px}
 .form-label i{color:var(--primary);margin-right:6px}
@@ -54,7 +53,7 @@ textarea:focus,.form-select:focus,.form-input:focus{border-color:var(--primary);
 .range-group input[type="range"]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--primary);cursor:pointer;border:none;box-shadow:0 2px 6px rgba(13,110,253,.4)}
 .range-value{font-family:'JetBrains Mono',monospace;font-size:.82rem;color:var(--primary);font-weight:600;text-align:right}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 24px;border-radius:var(--radius-sm);font-size:.92rem;font-weight:700;cursor:pointer;border:none;transition:all .15s;text-decoration:none;font-family:inherit}
-.btn-primary{background:var(--primary);color:#fff;width:100%;box-shadow:0 6px 18px rgba(13,110,253,.3)}
+.btn-primary{background:linear-gradient(120deg,#91baff,#6be1d5);color:#071323;width:100%;box-shadow:0 6px 18px rgba(104,224,211,.18)}
 .btn-primary:hover{background:var(--primary-dark);transform:translateY(-2px)}
 .btn-primary:disabled{opacity:.6;cursor:not-allowed;transform:none}
 .btn-success{background:var(--success);color:#fff;box-shadow:0 6px 18px rgba(16,185,129,.3)}
@@ -66,19 +65,33 @@ textarea:focus,.form-select:focus,.form-input:focus{border-color:var(--primary);
 .status.info{background:rgba(13,110,253,.08);color:var(--primary);border:1px solid rgba(13,110,253,.2)}
 .status.success{background:rgba(16,185,129,.08);color:var(--success);border:1px solid rgba(16,185,129,.2)}
 .status.error{background:rgba(239,68,68,.08);color:var(--danger);border:1px solid rgba(239,68,68,.2)}
+.engine-status{display:flex;align-items:center;gap:9px;padding:11px 14px;margin-bottom:18px;border:1px solid var(--border);border-radius:12px;background:var(--surface-alt);color:var(--text-soft);font-size:.84rem;font-weight:600}
+.engine-status::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--warning);flex:0 0 auto}
+.engine-status.ready::before{background:var(--success);box-shadow:0 0 0 4px rgba(16,185,129,.12)}
+.engine-status.offline::before{background:var(--danger)}
+.char-count{margin-top:6px;text-align:right;color:var(--text-muted);font-size:.75rem;font-variant-numeric:tabular-nums}
+.consent-line{display:flex;align-items:flex-start;gap:10px;margin:14px 0 18px;color:var(--text-soft);font-size:.82rem;line-height:1.5}
+.consent-line input{margin-top:4px;accent-color:var(--primary);flex:0 0 auto}
+.section-title{font-size:1.08rem;font-weight:750;margin-bottom:7px}
+.section-copy{color:var(--text-soft);font-size:.86rem;line-height:1.55;margin-bottom:16px}
 .spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(13,110,253,.2);border-top-color:var(--primary);border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .audio-result{display:none;margin-top:20px}
 .audio-result.show{display:block;animation:fadeIn .3s ease-out}
 @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-.audio-player-box{background:var(--surface-alt);border:1px solid var(--border);border-radius:var(--radius);padding:20px;text-align:center;margin-bottom:14px}
-.audio-player-box .ap-icon{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-light));display:inline-flex;align-items:center;justify-content:center;font-size:1.5rem;color:#fff;margin-bottom:14px;box-shadow:0 10px 25px rgba(13,110,253,.3)}
+.audio-player-box{background:var(--surface-alt);border:1px solid var(--border);border-radius:20px;padding:20px;text-align:center;margin-bottom:14px}
+.audio-player-box .ap-icon{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-light));display:inline-flex;align-items:center;justify-content:center;font-size:1.5rem;color:#071323;margin-bottom:14px;box-shadow:0 10px 25px rgba(130,178,255,.2)}
 .audio-player-box .ap-title{font-size:.95rem;font-weight:700;margin-bottom:4px}
 .audio-player-box .ap-meta{font-size:.78rem;color:var(--text-muted);font-family:'JetBrains Mono',monospace;margin-bottom:14px}
 .audio-player-box audio{width:100%;border-radius:30px}
 .audio-actions{display:flex;gap:10px;flex-wrap:wrap}
 .audio-actions .btn{flex:1;min-width:140px;width:auto}
-.info-box{background:var(--surface-alt);border-left:3px solid var(--primary);border-radius:6px;padding:14px 16px;margin-top:16px;font-size:.85rem;color:var(--text-soft);line-height:1.6}
+.info-box{background:var(--surface-alt);border:1px solid var(--border);border-left:3px solid var(--primary);border-radius:12px;padding:14px 16px;margin-top:16px;font-size:.85rem;color:var(--text-soft);line-height:1.6}
+[data-theme="dark"] body{background:radial-gradient(ellipse at 12% 0%,rgba(79,133,224,.2),transparent 36%),radial-gradient(ellipse at 88% 24%,rgba(72,202,187,.13),transparent 32%),var(--bg)}
+[data-theme="dark"] .navbar{background:rgba(16,29,48,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+[data-theme="dark"] .card{background:linear-gradient(145deg,rgba(20,36,58,.94),rgba(16,29,48,.96))}
+[data-theme="dark"] .audio-player-box{background:rgba(8,17,31,.46)}
+[data-theme="dark"] .info-box{background:rgba(16,29,48,.72)}
 .info-box strong{color:var(--text)}
 .info-box i{color:var(--primary)}
 .footer{text-align:center;padding:26px 20px;color:var(--text-muted);font-size:.82rem;border-top:1px solid var(--border);margin-top:40px}
@@ -96,6 +109,8 @@ textarea:focus,.form-select:focus,.form-input:focus{border-color:var(--primary);
   .audio-actions .btn{width:100%}
 }
 </style>
+<script data-marco-theme-sync>(function(){try{var t=localStorage.getItem('marco-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}})();</script>
+<link rel="stylesheet" href="/site-theme.css?v=20261207-1">
 </head>
 <body>
 
@@ -104,7 +119,7 @@ textarea:focus,.form-select:focus,.form-input:focus{border-color:var(--primary);
     <div class="brand">
       <img src="/media/logo512.png" alt="MARCO-XMD">
       <div class="brand-info">
-        <h1>MarcoVoice Studio</h1>
+        <h1>MarcoVoice Creator</h1>
         <span>MARCO-XMD</span>
       </div>
     </div>
@@ -124,27 +139,25 @@ textarea:focus,.form-select:focus,.form-input:focus{border-color:var(--primary);
 <div class="container">
   <div class="page-hero">
     <div class="ph-icon"><i class="fas fa-wand-magic-sparkles"></i></div>
-    <h2>MarcoVoice Studio</h2>
-    <p>Convertissez votre texte en voix naturelle avec des voix françaises variées.</p>
+    <h2>Créez votre voix off</h2>
+    <p>Choisissez une voix, ajustez son rythme et sa tonalité, puis écoutez ou téléchargez votre création MP3.</p>
   </div>
 
   <div class="card" id="formCard">
+    <div class="engine-status" id="engineStatus" role="status" aria-live="polite">Vérification du moteur vocal…</div>
     <div class="form-group">
       <label class="form-label" for="text"><i class="fas fa-keyboard"></i> Votre texte</label>
-      <textarea id="text" placeholder="Entrez votre texte ici..."></textarea>
+      <textarea id="text" maxlength="5000" placeholder="Entrez votre texte ici..."></textarea>
+      <div class="char-count"><span id="textCount">0</span> / 5 000 caractères</div>
     </div>
 
     <div class="form-group">
       <label class="form-label" for="voice"><i class="fas fa-microphone"></i> Voix</label>
       <select id="voice" class="form-select">
-        <option value="fr-FR-HenriNeural">Marcus (HenriNeural) – voix grave motivante</option>
-        <option value="fr-FR-RemyMultilingualNeural">Carl (RemyMultilingualNeural) – voix grave multilingue</option>
-        <option value="fr-FR-DeniseNeural">Jenny (DeniseNeural) – voix féminine histoires</option>
-        <option value="fr-FR-VivienneMultilingualNeural">Sophie (VivienneMultilingualNeural) – voix douce multilingue</option>
-        <option value="fr-FR-EloiseNeural">Brigitte (EloiseNeural) – voix féminine mature</option>
       </select>
     </div>
 
+    <div>
     <div class="range-group">
       <label for="rate">⚡ Vitesse</label>
       <input type="range" id="rate" min="-50" max="100" value="0">
@@ -162,6 +175,7 @@ textarea:focus,.form-select:focus,.form-input:focus{border-color:var(--primary);
       <input type="range" id="volume" min="-50" max="50" value="0">
       <span class="range-value" id="volumeValue">0%</span>
     </div>
+    </div>
 
     <button class="btn btn-primary" id="generateBtn" onclick="generer()">
       <i class="fas fa-volume-high"></i> Générer l'audio
@@ -169,6 +183,32 @@ textarea:focus,.form-select:focus,.form-input:focus{border-color:var(--primary);
 
     <div class="status" id="status"></div>
   </div>
+
+  <section class="card" id="cloneCard" aria-labelledby="cloneTitle">
+    <h3 class="section-title" id="cloneTitle"><i class="fas fa-fingerprint"></i> Cloner une voix autorisée</h3>
+    <p class="section-copy">Le clonage nécessite le moteur Qwen auto-hébergé sur une ressource dédiée. Votre échantillon est transmis à ce moteur privé pour cette génération seulement; aucun profil vocal permanent n’est créé.</p>
+    <div class="engine-status" id="cloneEngineStatus" role="status" aria-live="polite">Vérification du moteur de clonage…</div>
+    <div class="form-group">
+      <label class="form-label" for="cloneText"><i class="fas fa-pen"></i> Texte à prononcer</label>
+      <textarea id="cloneText" maxlength="5000" placeholder="Écrivez le texte à générer avec cette voix…"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="referenceText"><i class="fas fa-closed-captioning"></i> Transcription exacte de l’échantillon</label>
+      <textarea id="referenceText" maxlength="2000" placeholder="Retranscrivez les mots prononcés dans le fichier audio…"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="referenceAudio"><i class="fas fa-file-audio"></i> Échantillon vocal WAV (1 à 30 secondes)</label>
+      <input class="form-input" id="referenceAudio" type="file" accept="audio/wav,.wav">
+    </div>
+    <label class="consent-line" for="cloneConsent">
+      <input id="cloneConsent" type="checkbox">
+      <span>Je confirme que cet enregistrement est ma voix ou que j’ai l’autorisation explicite de la personne concernée pour la cloner et utiliser l’audio généré.</span>
+    </label>
+    <button class="btn btn-primary" id="cloneBtn" type="button" onclick="clonerVoix()" disabled>
+      <i class="fas fa-wand-magic-sparkles"></i> Générer avec cette voix
+    </button>
+    <div class="status" id="cloneStatus" role="status" aria-live="polite"></div>
+  </section>
 
   <!-- Résultat audio (Option C) -->
   <div class="audio-result" id="audioResult">
@@ -197,7 +237,7 @@ textarea:focus,.form-select:focus,.form-input:focus{border-color:var(--primary);
 
   <div class="info-box" style="border-left-color: var(--warning);">
     <i class="fas fa-shield-alt" style="color: var(--warning);"></i>
-    <strong>Confidentialité :</strong> Vos fichiers audio sont temporaires et supprimés automatiquement après 30 minutes. Personne d'autre n'y a accès.
+    <strong>Confidentialité :</strong> Edge TTS transmet le texte au service vocal en ligne. Le clonage, lorsqu’un worker privé est configuré, lui transmet le texte et l’échantillon WAV; le fichier de référence est supprimé à la fin de la requête. Les audios générés sont temporaires et supprimés au premier balayage après 30 minutes. Aucune clé API fournisseur n’est utilisée.
   </div>
 </div>
 
@@ -213,10 +253,26 @@ const voicePresets = {
     "fr-FR-RemyMultilingualNeural": { rate: -10, pitch: -5, volume: 5 },
     "fr-FR-DeniseNeural": { rate: 5, pitch: 5, volume: 0 },
     "fr-FR-VivienneMultilingualNeural": { rate: -5, pitch: 10, volume: 0 },
-    "fr-FR-EloiseNeural": { rate: 10, pitch: -5, volume: 5 }
+    "fr-FR-EloiseNeural": { rate: 10, pitch: -5, volume: 5 },
+    "fr-FR-ClaudeNeural": { rate: -5, pitch: -5, volume: 0 },
+    "fr-FR-YvesNeural": { rate: 0, pitch: -3, volume: 0 },
+    "fr-FR-JacquelineNeural": { rate: -5, pitch: 4, volume: 0 },
+    "fr-FR-JeromeNeural": { rate: 2, pitch: -4, volume: 0 },
+    "fr-FR-MauriceNeural": { rate: -5, pitch: -6, volume: 0 },
+    "fr-CA-SylvieNeural": { rate: 0, pitch: 4, volume: 0 },
+    "fr-CA-AntoineNeural": { rate: 0, pitch: -4, volume: 0 },
+    "fr-CA-JeanNeural": { rate: -3, pitch: -4, volume: 0 },
+    "fr-CA-ThierryNeural": { rate: -3, pitch: -5, volume: 0 },
+    "fr-BE-CharlineNeural": { rate: 0, pitch: 4, volume: 0 },
+    "fr-BE-GerardNeural": { rate: -2, pitch: -4, volume: 0 },
+    "fr-CH-ArianeNeural": { rate: -2, pitch: 4, volume: 0 },
+    "fr-CH-FabriceNeural": { rate: -3, pitch: -4, volume: 0 }
 };
 
 let currentAudio = null;
+let currentProvider = 'edge-tts';
+let engineAvailable = false;
+let cloneEngineAvailable = false;
 
 function toggleTheme() {
     const cur = document.documentElement.getAttribute('data-theme');
@@ -235,11 +291,31 @@ function toast(msg, type = '') {
 function setStatus(message, type = 'info', spinner = false) {
     const s = document.getElementById('status');
     s.className = 'status show ' + type;
-    s.innerHTML = spinner ? '<span class="spinner"></span> ' + message : message;
+    s.replaceChildren();
+    if (spinner) {
+        const indicator = document.createElement('span');
+        indicator.className = 'spinner';
+        s.append(indicator, document.createTextNode(' ' + message));
+    } else s.textContent = message;
 }
 
 function hideStatus() {
     document.getElementById('status').className = 'status';
+}
+
+function setCloneStatus(message, type = 'info', spinner = false) {
+    const status = document.getElementById('cloneStatus');
+    status.className = 'status show ' + type;
+    status.replaceChildren();
+    if (spinner) {
+        const indicator = document.createElement('span');
+        indicator.className = 'spinner';
+        status.append(indicator, document.createTextNode(' ' + message));
+    } else status.textContent = message;
+}
+
+function hideCloneStatus() {
+    document.getElementById('cloneStatus').className = 'status';
 }
 
 function applyVoicePreset(voiceValue) {
@@ -257,31 +333,95 @@ function updateDisplayValues() {
     document.getElementById('volumeValue').textContent = document.getElementById('volume').value + '%';
 }
 
+async function initializeVoiceStudio() {
+    const indicator = document.getElementById('engineStatus');
+    const button = document.getElementById('generateBtn');
+    const voiceSelect = document.getElementById('voice');
+    try {
+        const response = await fetch('/api/voice/status', { cache: 'no-store' });
+        if (!response.ok) throw new Error('Statut du moteur indisponible.');
+        const data = await response.json();
+        currentProvider = data.provider || 'edge-tts';
+        engineAvailable = Boolean(data.available);
+        voiceSelect.replaceChildren();
+        (data.voices || []).forEach(voice => {
+            const option = document.createElement('option');
+            option.value = voice.id;
+            const descriptors = [voice.labels?.accent, voice.labels?.gender].filter(Boolean).join(' · ');
+            option.textContent = descriptors ? `${voice.name} — ${descriptors}` : voice.name;
+            voiceSelect.append(option);
+        });
+
+        if (engineAvailable && (data.voices || []).length) {
+            indicator.textContent = 'Moteur Edge TTS disponible · synthèse sans clé API.';
+            indicator.className = 'engine-status ready';
+            button.disabled = false;
+            applyVoicePreset(voiceSelect.value);
+        } else {
+            indicator.textContent = 'Le moteur vocal Edge TTS n’est pas disponible sur le serveur.';
+            indicator.className = 'engine-status offline';
+            button.disabled = true;
+        }
+    } catch (error) {
+        engineAvailable = false;
+        button.disabled = true;
+        indicator.textContent = error.message || 'Impossible de vérifier le moteur vocal.';
+        indicator.className = 'engine-status offline';
+    }
+}
+
+async function initializeCloneStudio() {
+    const indicator = document.getElementById('cloneEngineStatus');
+    const button = document.getElementById('cloneBtn');
+    try {
+        const response = await fetch('/api/voice/clone/status', { cache: 'no-store' });
+        if (!response.ok) throw new Error('Statut du moteur de clonage indisponible.');
+        const data = await response.json();
+        cloneEngineAvailable = Boolean(data.available);
+        indicator.textContent = cloneEngineAvailable
+            ? 'Worker Qwen3-TTS privé disponible · aucun profil vocal conservé.'
+            : data.configured
+                ? 'Worker configuré mais indisponible · vérifiez son état.'
+                : 'En attente du worker privé Qwen3-TTS sur une ressource dédiée.';
+        indicator.className = cloneEngineAvailable ? 'engine-status ready' : 'engine-status offline';
+        button.disabled = !cloneEngineAvailable;
+    } catch (error) {
+        cloneEngineAvailable = false;
+        button.disabled = true;
+        indicator.textContent = error.message || 'Impossible de vérifier le moteur de clonage.';
+        indicator.className = 'engine-status offline';
+    }
+}
+
 document.getElementById('rate').addEventListener('input', updateDisplayValues);
 document.getElementById('pitch').addEventListener('input', updateDisplayValues);
 document.getElementById('volume').addEventListener('input', updateDisplayValues);
-document.getElementById('voice').addEventListener('change', function() {
-    applyVoicePreset(this.value);
+document.getElementById('voice').addEventListener('change', function() { applyVoicePreset(this.value); });
+document.getElementById('text').addEventListener('input', function() {
+    document.getElementById('textCount').textContent = this.value.length.toLocaleString('fr-FR');
 });
-
-window.addEventListener('load', function() {
-    applyVoicePreset(document.getElementById('voice').value);
-});
+window.addEventListener('load', initializeVoiceStudio);
+window.addEventListener('load', initializeCloneStudio);
 
 async function generer() {
     const text = document.getElementById('text').value.trim();
     if (!text) {
-        setStatus('<i class="fas fa-exclamation-triangle"></i> Veuillez entrer un texte.', 'error');
+        setStatus('Veuillez entrer un texte.', 'error');
+        return;
+    }
+    if (!engineAvailable) {
+        setStatus('Le moteur vocal est indisponible.', 'error');
         return;
     }
 
     const voice = document.getElementById('voice').value;
+    const payload = { text, voice };
     const rateVal = parseInt(document.getElementById('rate').value);
     const pitchVal = parseInt(document.getElementById('pitch').value);
     const volumeVal = parseInt(document.getElementById('volume').value);
-    const rate = (rateVal >= 0 ? '+' : '') + rateVal + '%';
-    const pitch = (pitchVal >= 0 ? '+' : '') + pitchVal + 'Hz';
-    const volume = (volumeVal >= 0 ? '+' : '') + volumeVal + '%';
+    payload.rate = (rateVal >= 0 ? '+' : '') + rateVal + '%';
+    payload.pitch = (pitchVal >= 0 ? '+' : '') + pitchVal + 'Hz';
+    payload.volume = (volumeVal >= 0 ? '+' : '') + volumeVal + '%';
 
     setStatus('Génération en cours...', 'info', true);
     document.getElementById('generateBtn').disabled = true;
@@ -290,7 +430,7 @@ async function generer() {
         const response = await fetch('/api/voice/generer', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text, voice, rate, pitch, volume })
+            body: JSON.stringify(payload)
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Erreur serveur');
@@ -307,7 +447,7 @@ async function generer() {
         player.src = data.streamUrl;
 
         const sizeKb = (data.size / 1024).toFixed(1);
-        document.getElementById('audioMeta').textContent = `📁 Fichier temporaire · ${sizeKb} KB`;
+        document.getElementById('audioMeta').textContent = `Edge TTS · fichier temporaire · ${sizeKb} Ko`;
 
         // Masquer le statut, afficher le résultat
         hideStatus();
@@ -320,9 +460,48 @@ async function generer() {
 
         toast('✅ Audio généré !', 'success');
     } catch (err) {
-        setStatus('<i class="fas fa-exclamation-circle"></i> ' + (err.message || 'Erreur inconnue'), 'error');
+        setStatus(err.message || 'Erreur inconnue.', 'error');
     } finally {
-        document.getElementById('generateBtn').disabled = false;
+        document.getElementById('generateBtn').disabled = !engineAvailable;
+    }
+}
+
+async function clonerVoix() {
+    const text = document.getElementById('cloneText').value.trim();
+    const referenceText = document.getElementById('referenceText').value.trim();
+    const audioFile = document.getElementById('referenceAudio').files[0];
+    const consent = document.getElementById('cloneConsent').checked;
+    if (!cloneEngineAvailable) return setCloneStatus('Le worker privé de clonage n’est pas disponible.', 'error');
+    if (!text || !referenceText || !audioFile) return setCloneStatus('Saisissez le texte, sa transcription et choisissez un fichier WAV.', 'error');
+    if (!consent) return setCloneStatus('Confirmez votre droit d’utiliser cette voix avant de poursuivre.', 'error');
+    if (!audioFile.name.toLowerCase().endsWith('.wav')) return setCloneStatus('Choisissez un échantillon au format WAV.', 'error');
+
+    const form = new FormData();
+    form.append('text', text);
+    form.append('ref_text', referenceText);
+    form.append('language', 'French');
+    form.append('consent', 'true');
+    form.append('ref_audio', audioFile, audioFile.name);
+    const button = document.getElementById('cloneBtn');
+    button.disabled = true;
+    setCloneStatus('Clonage et génération en cours…', 'info', true);
+
+    try {
+        const response = await fetch('/api/voice/clone', { method: 'POST', body: form });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Le clonage vocal a échoué.');
+        currentAudio = { streamUrl: data.streamUrl, downloadUrl: data.downloadUrl, token: data.token, size: data.size };
+        document.getElementById('audioPlayer').src = data.streamUrl;
+        document.getElementById('audioMeta').textContent = `Qwen3-TTS · WAV temporaire · ${(data.size / 1024).toFixed(1)} Ko`;
+        hideStatus();
+        hideCloneStatus();
+        document.getElementById('audioResult').classList.add('show');
+        setTimeout(() => document.getElementById('audioResult').scrollIntoView({ behavior: 'smooth', block: 'center' }), 200);
+        toast('Audio cloné généré.', 'success');
+    } catch (error) {
+        setCloneStatus(error.message || 'Erreur de clonage inconnue.', 'error');
+    } finally {
+        button.disabled = !cloneEngineAvailable;
     }
 }
 

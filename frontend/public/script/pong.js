@@ -127,8 +127,8 @@ export default function initPong(container, controlsContainer) {
         ctx.setLineDash([]);
 
         // P1 (bleu)
-        ctx.fillStyle = 'var(--primary)';
-        ctx.shadowColor = '#0d6efd';
+        ctx.fillStyle = '#82b2ff';
+        ctx.shadowColor = '#82b2ff';
         ctx.shadowBlur = 10;
         ctx.fillRect(p1.x, p1.y, p1.w, p1.h);
 
