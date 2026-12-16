@@ -6,6 +6,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 const { spawn } = require('child_process');
 const pornPlatforms = require('../porn_downloader/platforms');
+const { prepareCookiesFile } = require('./lib/ytdlp');
 
 const router = express.Router();
 const YTDLP = 'yt-dlp';
@@ -80,7 +81,7 @@ function normalizeThumbnail(value) {
     return value ? String(value).replace(/\/vi_webp\//, '/vi/').replace(/\.webp($|\?)/i, '.jpg$1') : '';
 }
 
-function buildArgs(platform, format, outputTemplate, url) {
+function buildArgs(platform, format, outputTemplate, url, options = {}) {
     const common = [
         '--newline', '--no-warnings', '--no-colors', '--no-playlist',
         '--socket-timeout', '20', '--retries', '3', '--fragment-retries', '3',
@@ -88,8 +89,7 @@ function buildArgs(platform, format, outputTemplate, url) {
         '--progress-delta', '0.2', '--progress-template',
         'download:PROGRESS:%(progress._percent_str)s|%(progress._speed_str)s|%(progress._eta_str)s|%(progress._total_bytes_str)s'
     ];
-    const cookiesFile = path.join(__dirname, 'cookies.txt');
-    if (fs.existsSync(cookiesFile)) common.push('--cookies', cookiesFile);
+    if (platform === 'youtube' && options.cookiesFile) common.push('--cookies', options.cookiesFile);
     const simple = (selector) => [...common, '-f', selector, '--merge-output-format', 'mp4', '-o', outputTemplate, url];
     if (format === 'mp3') return [...common, '-x', '--audio-format', 'mp3', '--audio-quality', '0', '-o', outputTemplate, url];
     if (platform === 'tiktok' || platform === 'instagram' || platform === 'twitter') return simple('best[height<=720][ext=mp4]/best[height<=720]/best');
@@ -159,15 +159,18 @@ function publicJob(job) {
 router.get('/api/video/info', async (req, res) => {
     let source;
     try { source = parseSupportedUrl(req.query.url); } catch (error) { return res.status(400).json({ error: error.message }); }
-    const args = ['-J', '--no-playlist', '--no-warnings', '--socket-timeout', '20', '--max-filesize', String(MAX_FILE_SIZE), '--match-filter', `duration <= ${MAX_DURATION_SECONDS}`, source.url];
-    const cookiesFile = path.join(__dirname, 'cookies.txt');
-    if (fs.existsSync(cookiesFile)) args.splice(-1, 0, '--cookies', cookiesFile);
+    let cookies;
     try {
+        cookies = source.platform === 'youtube' ? prepareCookiesFile() : null;
+        const args = ['-J', '--no-playlist', '--no-warnings', '--socket-timeout', '20', '--max-filesize', String(MAX_FILE_SIZE), '--match-filter', `duration <= ${MAX_DURATION_SECONDS}`];
+        if (cookies) args.push('--cookies', cookies.path);
+        args.push(source.url);
         const out = await runCancelableYtDlp(args, null, INFO_TIMEOUT_MS);
         const info = JSON.parse(out);
         const plugin = PLUGINS.find((item) => item.name === source.platform);
         return res.json({ title: info.title || 'Vidéo', thumbnail: normalizeThumbnail(info.thumbnail), duration: fmtDuration(info.duration), views: fmtViews(info.view_count), author: info.uploader || info.channel || info.creator || '—', platform: plugin?.name || source.platform });
     } catch (error) { console.error('[video] info error:', error.message); return res.status(502).json({ error: error.message }); }
+    finally { cookies?.cleanup(); }
 });
 
 router.post('/api/video/download', (req, res) => {
@@ -182,11 +185,21 @@ router.post('/api/video/download', (req, res) => {
     fs.mkdirSync(targetDir, { recursive: true });
     const job = { id, ip: req.ip, targetDir, status: 'queued', percent: 0, speed: '', eta: '', size: '', downloadUrl: null, saveUrl: null, error: null, fileName: null, friendlyName: null, fileSize: 0, isVideo: true, clients: new Set(), platform: source.platform, process: null, createdAt: Date.now() };
     jobs.set(id, job);
-    const outputTemplate = path.join(targetDir, 'media.%(ext)s');
-    const args = buildArgs(source.platform, format, outputTemplate, source.url);
-
     setImmediate(() => {
         job.status = 'running';
+        let cookies;
+        let args;
+        try {
+            cookies = source.platform === 'youtube' ? prepareCookiesFile() : null;
+            const outputTemplate = path.join(targetDir, 'media.%(ext)s');
+            args = buildArgs(source.platform, format, outputTemplate, source.url, { cookiesFile: cookies?.path });
+        } catch (error) {
+            job.status = 'error';
+            job.error = error.message;
+            broadcast(job, { type: 'error', message: job.error });
+            cleanTargetDir(job);
+            return;
+        }
         const task = runCancelableYtDlp(args, (progress) => { job.percent = progress.percent; job.speed = progress.speed; job.eta = progress.eta; job.size = progress.size; broadcast(job, { type: 'progress', ...progress }); }, JOB_TIMEOUT_MS);
         job.process = task;
         task.then(() => {
@@ -200,7 +213,7 @@ router.post('/api/video/download', (req, res) => {
         }).catch((error) => {
             if (job.status !== 'canceled') { job.status = 'error'; job.error = error.message; broadcast(job, { type: 'error', message: error.message }); }
             cleanTargetDir(job);
-        }).finally(() => { job.process = null; });
+        }).finally(() => { cookies?.cleanup(); job.process = null; });
     });
     return res.status(202).json({ success: true, jobId: id });
 });

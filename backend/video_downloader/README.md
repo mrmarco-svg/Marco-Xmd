@@ -12,7 +12,7 @@ Le téléchargeur est un module du service Express principal MARCO-XMD. Il est m
 6. `GET /api/video/save/:jobId` force l’enregistrement sur l’appareil.
 7. `DELETE /api/video/:jobId` annule une tâche active et supprime ses fichiers.
 
-Les erreurs `yt-dlp`, les tâches expirées et les fichiers temporaires sont nettoyés côté serveur. Les cookies YouTube sont lus uniquement depuis `backend/video_downloader/cookies.txt` ou `YOUTUBE_COOKIES_B64`; ils ne doivent jamais être ajoutés à Git.
+Les erreurs `yt-dlp`, les tâches expirées et les fichiers temporaires sont nettoyés côté serveur. Pour YouTube uniquement, `backend/video_downloader/lib/ytdlp.js` lit `YOUTUBE_COOKIES_B64` (ou, en compatibilité, un ancien `backend/video_downloader/cookies.txt`), valide le format Netscape puis crée une copie temporaire privée par invocation. Cette copie reçoit les permissions `0600`, est transmise avec `--cookies` et supprimée à la fin du processus. Elle n'est jamais envoyée au frontend, écrite dans Git ou affichée dans les logs. Les autres plateformes ne reçoivent pas l'option `--cookies`.
 
 ## Protections et limites
 
@@ -43,7 +43,7 @@ Le module réutilise le virtualenv créé par `build.sh`; aucun service Python s
 
 ## Variables Render
 
-Aucune variable supplémentaire n’est nécessaire pour le fonctionnement public. Les variables déjà présentes sont conservées : `YOUTUBE_COOKIES_B64` est facultative et `PORT` est fourni par Render. Les cookies doivent être utilisés uniquement pour des médias auxquels le compte configuré a légitimement accès.
+La variable Render existante `YOUTUBE_COOKIES_B64` est facultative : elle doit contenir, en Base64, un fichier de cookies Netscape provenant d'une source autorisée. Aucune nouvelle variable n'est nécessaire. `PORT` est fourni par Render. La présence de la variable ne prouve pas que les cookies sont encore valides auprès de YouTube ; un test réel avec une URL autorisée et un compte autorisé reste nécessaire.
 
 ## Tests locaux
 
@@ -51,8 +51,10 @@ Depuis la racine du dépôt :
 
 ```bash
 node --check backend/video_downloader/routes.js
+node --check backend/video_downloader/lib/ytdlp.js
 node --check frontend/public/tools/video/app.js
 node --test backend/video_downloader/test/routes.test.js
+node --test backend/video_downloader/test/cookies.test.js
 ```
 
-Un test réel de téléchargement dépend d’une URL de média autorisée, de la disponibilité réseau du fournisseur et des restrictions du compte. Il ne doit pas être simulé ni déclaré réussi sans exécution.
+Un test réel de téléchargement dépend d’une URL de média autorisée, de la disponibilité réseau du fournisseur et des restrictions du compte. Il ne doit pas être simulé ni déclaré réussi sans exécution. La validité syntaxique du fichier est testée localement ; l'autorisation effective et l'expiration des cookies ne peuvent être confirmées que par une requête yt-dlp réelle sur Render, sans exposer les cookies.

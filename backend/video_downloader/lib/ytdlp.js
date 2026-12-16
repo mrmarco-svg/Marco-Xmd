@@ -1,73 +1,86 @@
 const { spawn, spawnSync } = require('child_process');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
+const crypto = require('crypto');
 
 const OUTPUT_DIR = path.join(__dirname, '..', 'tmp');
-const COOKIES_FILE = path.join(__dirname, '..', 'cookies.txt');
+const LEGACY_COOKIES_FILE = path.join(__dirname, '..', 'cookies.txt');
+const COOKIE_TMP_DIR = path.join(os.tmpdir(), 'marco-xmd-ytdlp-cookies');
 
-if (!fs.existsSync(OUTPUT_DIR)) fs.mkdirSync(OUTPUT_DIR, { recursive: true });
+if (!fs.existsSync(OUTPUT_DIR)) fs.mkdirSync(OUTPUT_DIR, { recursive: true, mode: 0o700 });
 
-// ═══════════════════════════════════════════════════════════
-//  Gestion des cookies YouTube
-// ═══════════════════════════════════════════════════════════
-function ensureCookies() {
-    // 1. Si le fichier existe déjà → OK
-    if (fs.existsSync(COOKIES_FILE)) {
-        console.log(`✅ Cookies présents : ${COOKIES_FILE}`);
-        return true;
-    }
-
-    // 2. Sinon, chercher dans la variable d'environnement
-    const b64 = process.env.YOUTUBE_COOKIES_B64;
-    if (!b64) {
-        console.log('⚠️  Aucun cookie YouTube trouvé (ni fichier, ni variable d\'env)');
-        return false;
-    }
-
-    try {
-        const content = Buffer.from(b64, 'base64').toString('utf-8');
-        fs.writeFileSync(COOKIES_FILE, content);
-        console.log(`✅ Cookies décodés depuis YOUTUBE_COOKIES_B64 → ${COOKIES_FILE}`);
-        return true;
-    } catch (err) {
-        console.error('❌ Erreur décodage cookies :', err.message);
-        return false;
-    }
+function isNetscapeCookieFile(content) {
+    const lines = String(content).split(/\r?\n/).map((line) => line.trimEnd()).filter((line) => line.trim());
+    if (!lines.length) return false;
+    const dataLines = lines.filter((line) => !line.startsWith('#'));
+    return dataLines.length > 0 && dataLines.every((line) => line.split('\t').length >= 7);
 }
 
-// Appeler au démarrage
-ensureCookies();
+function decodeCookiesB64(value) {
+    const normalized = String(value || '').replace(/\s+/g, '');
+    if (!normalized || !/^[A-Za-z0-9+/]*={0,2}$/.test(normalized) || normalized.length % 4 === 1) {
+        throw new Error('YOUTUBE_COOKIES_B64 invalide.');
+    }
+    const content = Buffer.from(normalized, 'base64').toString('utf8');
+    if (!isNetscapeCookieFile(content)) throw new Error('Format de cookies YouTube invalide.');
+    return content;
+}
 
-// ═══════════════════════════════════════════════════════════
-//  Localisation des binaires
-// ═══════════════════════════════════════════════════════════
-// Source unique: yt-dlp installé depuis requirements.lock.txt dans le virtualenv.
+function readCookieSource() {
+    if (process.env.YOUTUBE_COOKIES_B64) return decodeCookiesB64(process.env.YOUTUBE_COOKIES_B64);
+    if (fs.existsSync(LEGACY_COOKIES_FILE)) {
+        const content = fs.readFileSync(LEGACY_COOKIES_FILE, 'utf8');
+        if (!isNetscapeCookieFile(content)) throw new Error('Format du fichier cookies YouTube invalide.');
+        return content;
+    }
+    return null;
+}
+
+/**
+ * Prépare une copie privée par processus yt-dlp.
+ * Le fichier partagé historique n'est jamais transmis directement à yt-dlp.
+ */
+function prepareCookiesFile() {
+    const content = readCookieSource();
+    if (!content) return null;
+    fs.mkdirSync(COOKIE_TMP_DIR, { recursive: true, mode: 0o700 });
+    const filePath = path.join(COOKIE_TMP_DIR, `${process.pid}-${crypto.randomUUID()}.txt`);
+    const fd = fs.openSync(filePath, 'wx', 0o600);
+    try {
+        fs.writeFileSync(fd, content, { encoding: 'utf8' });
+    } finally {
+        fs.closeSync(fd);
+    }
+    return {
+        path: filePath,
+        cleanup() { try { fs.rmSync(filePath, { force: true }); } catch {} }
+    };
+}
+
+// Compatibilité avec l'ancien appel au démarrage : vérifie seulement la source,
+// sans écrire de cookies persistants ni afficher leur contenu.
+function ensureCookies() {
+    try { return Boolean(readCookieSource()); } catch { return false; }
+}
+
 const YTDLP = 'yt-dlp';
 
 function findFfmpeg() {
-    const which = spawnSync('which', ['ffmpeg'], { encoding: 'utf-8' });
+    const which = spawnSync('which', ['ffmpeg'], { encoding: 'utf8' });
     if (which.status === 0 && which.stdout.trim()) return which.stdout.trim();
-    for (const p of ['/usr/bin/ffmpeg', '/usr/local/bin/ffmpeg']) {
-        if (fs.existsSync(p)) return p;
-    }
+    for (const p of ['/usr/bin/ffmpeg', '/usr/local/bin/ffmpeg']) if (fs.existsSync(p)) return p;
     return 'ffmpeg';
 }
 
-const FFMPEG = findFfmpeg();
-
 function detectJsRuntime() {
-    try {
-        const deno = spawnSync('deno', ['--version'], { stdio: 'ignore' });
-        if (deno.status === 0) return 'deno';
-    } catch {}
+    try { if (spawnSync('deno', ['--version'], { stdio: 'ignore' }).status === 0) return 'deno'; } catch {}
     return 'node';
 }
 
+const FFMPEG = findFfmpeg();
 const JS_RUNTIME = detectJsRuntime();
 
-// ═══════════════════════════════════════════════════════════
-//  Helpers
-// ═══════════════════════════════════════════════════════════
 function check() {
     return new Promise((resolve) => {
         const p = spawn(YTDLP, ['--version']);
@@ -78,50 +91,45 @@ function check() {
 
 function getInfo(url) {
     return new Promise((resolve, reject) => {
-        const args = ['-J', '--no-playlist', '--no-warnings', '--js-runtimes', JS_RUNTIME, url];
-        if (fs.existsSync(COOKIES_FILE)) args.push('--cookies', COOKIES_FILE);
-        args.push('--ffmpeg-location', FFMPEG);
-
+        let cookies;
+        try { cookies = prepareCookiesFile(); } catch (error) { reject(error); return; }
+        const args = ['-J', '--no-playlist', '--no-warnings', '--js-runtimes', JS_RUNTIME];
+        if (cookies) args.push('--cookies', cookies.path);
+        args.push('--ffmpeg-location', FFMPEG, url);
         const yt = spawn(YTDLP, args);
         let out = '', err = '';
-        yt.stdout.on('data', (d) => (out += d.toString()));
-        yt.stderr.on('data', (d) => (err += d.toString()));
-        yt.on('error', (e) => reject(new Error(`yt-dlp introuvable (${YTDLP}) : ${e.message}`)));
+        yt.stdout.on('data', (d) => { out += d.toString(); });
+        yt.stderr.on('data', (d) => { err += d.toString(); });
+        yt.on('error', (e) => { cookies?.cleanup(); reject(new Error(`yt-dlp introuvable (${YTDLP}) : ${e.message}`)); });
         yt.on('close', (code) => {
+            cookies?.cleanup();
             if (code !== 0) return reject(new Error(err.trim() || `yt-dlp code ${code}`));
-            try { resolve(JSON.parse(out)); }
-            catch { reject(new Error('Réponse JSON invalide')); }
+            try { resolve(JSON.parse(out)); } catch { reject(new Error('Réponse JSON invalide')); }
         });
     });
 }
 
 function download({ url, formatArgs, token }) {
     return new Promise((resolve, reject) => {
+        let cookies;
+        try { cookies = prepareCookiesFile(); } catch (error) { reject(error); return; }
         const outTpl = path.join(OUTPUT_DIR, `${token}.%(ext)s`);
-        const args = [...formatArgs];
-        args.push('--js-runtimes', JS_RUNTIME);
-        if (fs.existsSync(COOKIES_FILE)) args.push('--cookies', COOKIES_FILE);
-        args.push('--ffmpeg-location', FFMPEG);
-        args.push('--no-playlist', '-o', outTpl, url);
-
+        const args = [...formatArgs, '--js-runtimes', JS_RUNTIME];
+        if (cookies) args.push('--cookies', cookies.path);
+        args.push('--ffmpeg-location', FFMPEG, '--no-playlist', '-o', outTpl, url);
         const before = new Set(fs.readdirSync(OUTPUT_DIR));
-
         const proc = spawn(YTDLP, args);
         proc.stdout.on('data', (d) => process.stdout.write(d));
         proc.stderr.on('data', (d) => process.stderr.write(d));
-
-        proc.on('error', (e) => reject(new Error(`Erreur spawn yt-dlp : ${e.message}`)));
+        proc.on('error', (e) => { cookies?.cleanup(); reject(new Error(`Erreur spawn yt-dlp : ${e.message}`)); });
         proc.on('close', (code) => {
+            cookies?.cleanup();
             if (code !== 0) return reject(new Error(`yt-dlp a échoué (code ${code})`));
-
-            const after = fs.readdirSync(OUTPUT_DIR);
-            const created = after.find((f) => !before.has(f) && f.startsWith(token));
+            const created = fs.readdirSync(OUTPUT_DIR).find((f) => !before.has(f) && f.startsWith(token));
             if (!created) return reject(new Error('Fichier non créé'));
-
             const fullPath = path.join(OUTPUT_DIR, created);
             const stat = fs.statSync(fullPath);
-            const ext = path.extname(created).slice(1);
-            resolve({ token, filename: created, path: fullPath, size: stat.size, ext });
+            resolve({ token, filename: created, path: fullPath, size: stat.size, ext: path.extname(created).slice(1) });
         });
     });
 }
@@ -129,8 +137,7 @@ function download({ url, formatArgs, token }) {
 function removeByToken(token) {
     try {
         const safe = String(token).replace(/[^a-f0-9]/gi, '');
-        const files = fs.readdirSync(OUTPUT_DIR).filter((f) => f.startsWith(safe));
-        files.forEach((f) => fs.unlinkSync(path.join(OUTPUT_DIR, f)));
+        fs.readdirSync(OUTPUT_DIR).filter((f) => f.startsWith(safe)).forEach((f) => fs.unlinkSync(path.join(OUTPUT_DIR, f)));
         return true;
     } catch { return false; }
 }
@@ -138,20 +145,15 @@ function removeByToken(token) {
 function cleanup(maxAgeMs = 30 * 60 * 1000) {
     try {
         const now = Date.now();
-        let count = 0;
         fs.readdirSync(OUTPUT_DIR).forEach((f) => {
             const full = path.join(OUTPUT_DIR, f);
-            try {
-                const stat = fs.statSync(full);
-                if (now - stat.mtimeMs > maxAgeMs) { fs.unlinkSync(full); count++; }
-            } catch {}
+            try { if (now - fs.statSync(full).mtimeMs > maxAgeMs) fs.unlinkSync(full); } catch {}
         });
-        if (count > 0) console.log(`🧹 ${count} fichier(s) supprimé(s)`);
     } catch {}
 }
 
 module.exports = {
     check, getInfo, download, removeByToken, cleanup,
-    OUTPUT_DIR, COOKIES_FILE, JS_RUNTIME, YTDLP, FFMPEG,
-    ensureCookies
+    OUTPUT_DIR, COOKIES_FILE: LEGACY_COOKIES_FILE, COOKIE_TMP_DIR, JS_RUNTIME, YTDLP, FFMPEG,
+    ensureCookies, prepareCookiesFile, isNetscapeCookieFile, decodeCookiesB64
 };
