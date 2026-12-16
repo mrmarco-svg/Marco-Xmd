@@ -58,6 +58,10 @@ app.get("/api/config", (req, res) => {
     });
 });
 
+// Façade publique versionnée : elle applique sa propre authentification,
+// ses permissions, ses quotas et ses journaux sans réexporter les routeurs internes.
+app.use(require("./public-api.js"));
+
 const generalApiLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 120,

@@ -259,3 +259,4 @@ const cleanupTimer = setInterval(() => { void tts.cleanup(30 * 60 * 1000); }, 5 
 cleanupTimer.unref();
 
 module.exports = router;
+module.exports._voices = VOICES;

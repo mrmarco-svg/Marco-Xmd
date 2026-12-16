@@ -28,5 +28,7 @@ services:
         value: https://btavjbuzreapisdnmetv.supabase.co
       - key: SUPABASE_PUBLISHABLE_KEY
         sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
       - key: YOUTUBE_COOKIES_B64
         sync: false
