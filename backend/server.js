@@ -279,6 +279,7 @@ const startServer = (startBotFunc, sessionsMap) => {
     app.use("/tools/video", express.static(path.join(__dirname, "..", "frontend", "public", "tools", "video")));
     app.use("/video_downloader", express.static(path.join(__dirname, "..", "frontend", "public", "tools", "video")));
     app.get("/video_downloader.html", (req, res) => res.redirect("/tools/video/"));
+    app.use("/tools/porn", express.static(path.join(__dirname, "..", "frontend", "public", "tools", "porn")));
 
     app.use(["/api/voice/generer", "/api/voice/clone"], voiceGenerationLimiter);
     app.use(generalApiLimiter, require("./voice_studio/routes.js"));

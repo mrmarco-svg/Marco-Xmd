@@ -8,6 +8,8 @@ Application web évolutive et bot WhatsApp multi-session de **MARCO-XMD**.
 
 Le module `backend/video_downloader/` est intégré au service Express/Render principal; aucun service Render supplémentaire n’est créé. Il utilise le `yt-dlp` et le FFmpeg déjà préparés par `build.sh`, avec progression réelle par SSE, annulation, limites de taille/durée/concurrence, validation stricte des domaines HTTPS et nettoyage des tâches expirées. La documentation détaillée et les tests sont dans [`backend/video_downloader/README.md`](backend/video_downloader/README.md).
 
+Le module séparé **Porn Downloader** est disponible sur `/tools/porn/`. Il réutilise la même structure d’interface et la même feuille de styles que Video Downloader. Sa liste active est limitée aux plateformes officiellement reconnues par la version yt-dlp du projet; PornHub est activé, tandis que XNXX et Brazzers sont affichés comme non disponibles tant qu’aucun extracteur officiel n’est confirmé.
+
 Vérifications locales :
 
 ```bash

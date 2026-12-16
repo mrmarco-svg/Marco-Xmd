@@ -5,6 +5,7 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const { spawn } = require('child_process');
+const pornPlatforms = require('../porn_downloader/platforms');
 
 const router = express.Router();
 const YTDLP = 'yt-dlp';
@@ -34,7 +35,8 @@ const HOSTS = {
     tiktok: ['tiktok.com', 'vm.tiktok.com'],
     instagram: ['instagram.com', 'instagr.am'],
     facebook: ['facebook.com', 'fb.watch'],
-    twitter: ['twitter.com', 'x.com']
+    twitter: ['twitter.com', 'x.com'],
+    ...pornPlatforms
 };
 
 function fmtDuration(sec) {
@@ -91,6 +93,7 @@ function buildArgs(platform, format, outputTemplate, url) {
     const simple = (selector) => [...common, '-f', selector, '--merge-output-format', 'mp4', '-o', outputTemplate, url];
     if (format === 'mp3') return [...common, '-x', '--audio-format', 'mp3', '--audio-quality', '0', '-o', outputTemplate, url];
     if (platform === 'tiktok' || platform === 'instagram' || platform === 'twitter') return simple('best[height<=720][ext=mp4]/best[height<=720]/best');
+    if (platform === 'pornhub') return simple('best[height<=720][ext=mp4]/best[height<=720]/best');
     if (format === '1080') return simple('bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height<=1080]+bestaudio/best[height<=1080]/best');
     if (format === '720') return simple('bestvideo[height<=720][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height<=720]+bestaudio/best[height<=720]/best');
     return simple('bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best');

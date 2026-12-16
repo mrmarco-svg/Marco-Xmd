@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Porn Downloader | MARCO-XMD</title>
+<link rel="icon" type="image/png" href="/media/logo512.png">
+<link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../video/style.css?v=21">
+<link rel="stylesheet" href="./style.css?v=1">
+<script>(function(){var s=localStorage.getItem('marco-theme');document.documentElement.setAttribute('data-theme',s||'dark')})();</script>
+<link rel="stylesheet" href="/site-theme.css?v=20261207-1">
+</head>
+<body>
+<nav class="navbar"><div class="navbar-inner">
+  <div class="brand"><img src="/media/logo512.png" alt="MARCO-XMD"><div class="brand-info"><h1>Porn Downloader</h1><span>MARCO-XMD</span></div></div>
+  <div class="navbar-actions"><button class="theme-toggle" onclick="toggleTheme()"><i class="fas fa-sun icon-sun"></i><i class="fas fa-moon icon-moon"></i></button><a class="nav-btn" href="/index.html"><i class="fas fa-arrow-left"></i><span>Retour</span></a></div>
+</div></nav>
+
+<main class="container">
+  <section class="page-hero"><div class="ph-icon porn-hero-icon"><i class="fas fa-download"></i></div><h2>Porn Downloader</h2><p>Téléchargez un média autorisé depuis une plateforme compatible.</p></section>
+
+  <section class="card">
+    <div class="adult-notice"><i class="fas fa-triangle-exclamation"></i><span>Réservé aux adultes. Téléchargez uniquement les contenus pour lesquels vous disposez des droits nécessaires.</span></div>
+    <div class="url-input-wrap"><input type="url" id="videoUrl" placeholder="Collez le lien du média ici..." autocomplete="off" onkeydown="if(event.key==='Enter') analyzeVideo();"><button id="analyzeBtn" onclick="analyzeVideo()"><i class="fas fa-search"></i> Analyser</button></div>
+    <div class="platforms porn-platforms" aria-label="Plateformes prises en charge">
+      <button class="platform porn-brand pornhub" type="button" data-platform="pornhub" aria-label="PornHub pris en charge"><span class="wordmark">Porn<strong>hub</strong></span><small>Pris en charge</small></button>
+      <button class="platform porn-brand xnxx" type="button" data-platform="xnxx" disabled aria-label="XNXX non disponible"><span class="wordmark">XNXX</span><small>Non disponible</small></button>
+      <button class="platform porn-brand brazzers" type="button" data-platform="brazzers" disabled aria-label="Brazzers non disponible"><span class="wordmark">BRAZZERS</span><small>Non disponible</small></button>
+    </div>
+    <div id="recognizedPlatform" class="recognized-platform" role="status" aria-live="polite"></div>
+  </section>
+
+  <div class="loading" id="loading"><div class="spinner"></div><p>Analyse du média en cours...</p></div>
+
+  <section class="video-result" id="videoResult"><div class="card">
+    <div class="video-preview"><img id="videoThumb" src="" alt="Miniature" onerror="this.style.display='none'"><div class="video-info"><h3 id="videoTitle">—</h3><div class="vi-meta"><span><i class="fas fa-clock"></i> <span id="videoDuration">—</span></span><span><i class="fas fa-eye"></i> <span id="videoViews">—</span></span><span><i class="fas fa-user"></i> <span id="videoAuthor">—</span></span></div></div></div>
+    <h4 class="format-title">Choisissez le format</h4><p class="format-subtitle">Le fichier sera téléchargé directement sur votre appareil.</p>
+    <div class="format-grid"><button class="format-btn" onclick="downloadVideo('auto')"><i class="fas fa-magic"></i><div class="fb-label">MP4 Auto</div><div class="fb-size">Meilleure qualité</div></button><button class="format-btn" onclick="downloadVideo('720')"><i class="fas fa-video"></i><div class="fb-label">MP4 720p</div><div class="fb-size">HD</div></button><button class="format-btn" onclick="downloadVideo('mp3')"><i class="fas fa-music"></i><div class="fb-label">MP3 Audio</div><div class="fb-size">Audio seul</div></button></div>
+    <div class="progress-box" id="progressBox" style="display:none"><div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div><div class="progress-info"><span id="progressPercent">0%</span><span id="progressSpeed"></span><span id="progressEta"></span></div><button id="cancelDownloadBtn" class="format-btn" type="button" onclick="cancelDownload()">Annuler le téléchargement</button></div>
+    <div class="preview-box" id="previewBox" style="display:none"><h3><i class="fas fa-circle-check" style="color:#22c55e"></i> Téléchargement prêt</h3><p id="previewInfo" class="preview-info"></p><video id="previewVideo" controls playsinline style="display:none"></video><audio id="previewAudio" controls style="display:none"></audio><a id="saveBtn" class="save-btn" href="#" download><i class="fas fa-download"></i> Enregistrer sur mon appareil</a></div>
+  </div></section>
+
+  <section class="card"><h3 class="steps-head"><i class="fas fa-list-check"></i> Comment utiliser</h3><div class="steps"><div class="step"><div class="step-num">1</div><div class="step-body"><div class="step-title">Copiez le lien</div><div class="step-text">Utilisez un lien public d’une plateforme officiellement compatible.</div></div></div><div class="step"><div class="step-num">2</div><div class="step-body"><div class="step-title">Analysez le média</div><div class="step-text">La plateforme reconnue et les informations disponibles s’affichent.</div></div></div><div class="step"><div class="step-num">3</div><div class="step-body"><div class="step-title">Téléchargez</div><div class="step-text">Choisissez un format et suivez la progression réelle.</div></div></div></div></section>
+</main>
+<footer class="footer"><strong>Porn Downloader</strong> · MARCO-XMD · Respectez les droits et les conditions des plateformes.</footer>
+<div class="toast" id="toast"></div>
+<script src="./app.js?v=1"></script>
+</body></html>
