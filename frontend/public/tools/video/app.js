@@ -95,16 +95,6 @@ async function downloadVideo(format) {
     document.getElementById('progressEta').textContent = '';
     document.querySelectorAll('.format-btn').forEach(b => b.disabled = true);
 
-    // Ghost progress
-    let ghostPercent = 0;
-    const ghostInterval = setInterval(() => {
-        if (ghostPercent < 90) {
-            ghostPercent += (90 - ghostPercent) * 0.08;
-            document.getElementById('progressFill').style.width = ghostPercent + '%';
-            document.getElementById('progressPercent').textContent = ghostPercent.toFixed(1) + '%';
-        }
-    }, 200);
-
     try {
         const res = await fetch('/api/video/download', {
             method: 'POST',
@@ -125,7 +115,6 @@ async function downloadVideo(format) {
         evtSource.onmessage = (event) => {
             const msg = JSON.parse(event.data);
             if (msg.type === 'progress') {
-                clearInterval(ghostInterval);
                 if (msg.percent > 0) {
                     document.getElementById('progressFill').style.width = msg.percent + '%';
                     document.getElementById('progressPercent').textContent = msg.percent.toFixed(1) + '%';
@@ -134,19 +123,16 @@ async function downloadVideo(format) {
                 if (msg.eta) document.getElementById('progressEta').textContent = 'ETA ' + msg.eta;
             } else if (msg.type === 'done') {
                 done = true;
-                clearInterval(ghostInterval);
                 evtSource.close();
                 showPreview(msg);
             } else if (msg.type === 'error') {
                 done = true;
-                clearInterval(ghostInterval);
                 evtSource.close();
                 onDownloadFail(msg.message);
             }
         };
 
         evtSource.onerror = () => {
-            clearInterval(ghostInterval);
             evtSource.close();
         };
 
@@ -157,10 +143,10 @@ async function downloadVideo(format) {
                 const r = await fetch('/api/video/status/' + currentJobId);
                 const s = await r.json();
                 if (s.status === 'done') {
-                    done = true; clearInterval(pollId); clearInterval(ghostInterval);
+                    done = true; clearInterval(pollId);
                     showPreview(s);
                 } else if (s.status === 'error') {
-                    done = true; clearInterval(pollId); clearInterval(ghostInterval);
+                    done = true; clearInterval(pollId);
                     onDownloadFail(s.error);
                 }
             } catch (e) {}
@@ -168,9 +154,18 @@ async function downloadVideo(format) {
         setTimeout(() => clearInterval(pollId), 300000);
 
     } catch (err) {
-        clearInterval(ghostInterval);
         onDownloadFail(err.message);
     }
+}
+
+async function cancelDownload() {
+    if (!currentJobId) return;
+    const jobId = currentJobId;
+    currentJobId = null;
+    try { await fetch('/api/video/' + jobId, { method: 'DELETE' }); } catch (_) {}
+    document.getElementById('progressBox').style.display = 'none';
+    document.querySelectorAll('.format-btn').forEach((button) => { button.disabled = false; });
+    toast('Téléchargement annulé', 'success');
 }
 
 function showPreview(msg) {
@@ -225,10 +220,7 @@ function downloadFile() {
 }
 
 function resetDownload() {
-    // Supprimer le fichier du serveur
-    if (currentDownload && currentDownload.token) {
-        fetch(`/api/video/${currentDownload.token}`, { method: 'DELETE' }).catch(() => {});
-    }
+    if (currentJobId) cancelDownload();
 
     const player = document.getElementById('dlPlayer');
     if (player) {
@@ -247,9 +239,7 @@ function resetDownload() {
 
 // Nettoyage à la fermeture de la page
 window.addEventListener('beforeunload', () => {
-    if (currentDownload && currentDownload.token) {
-        navigator.sendBeacon(`/api/video/${currentDownload.token}`);
-    }
+    if (currentJobId) fetch(`/api/video/${currentJobId}`, { method: 'DELETE', keepalive: true }).catch(() => {});
 });
 
 // ═══════════════════════════════════════════════════════════

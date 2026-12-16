@@ -4,6 +4,17 @@ Application web évolutive et bot WhatsApp multi-session de **MARCO-XMD**.
 
 > Ce document décrit le code réellement présent dans le dépôt. Il sert à la fois de documentation développeur, de guide de déploiement et de **prompt de reprise** pour une autre IA ou une autre équipe.
 
+## Module Video Downloader
+
+Le module `backend/video_downloader/` est intégré au service Express/Render principal; aucun service Render supplémentaire n’est créé. Il utilise le `yt-dlp` et le FFmpeg déjà préparés par `build.sh`, avec progression réelle par SSE, annulation, limites de taille/durée/concurrence, validation stricte des domaines HTTPS et nettoyage des tâches expirées. La documentation détaillée et les tests sont dans [`backend/video_downloader/README.md`](backend/video_downloader/README.md).
+
+Vérifications locales :
+
+```bash
+node --check backend/video_downloader/routes.js
+node --test backend/video_downloader/test/routes.test.js
+```
+
 Dépôt : `mompremiermarco009-ship-it/marco-xmd-v2`
 
 Production : <https://marco-xmd-v2-3dx4.onrender.com>
