@@ -69,7 +69,14 @@
         } catch (_) {}
       })();
       form.onsubmit = async event => { event.preventDefault(); submit.disabled = true; show('Connexion en cours…', 'success'); try { const client = await MarcoAccount.getClient(); const email = document.getElementById('email').value.trim(); const password = document.getElementById('password').value; let result;
-          if (mode === 'signup') result = await client.auth.signUp({ email, password, options: { data: { display_name: document.getElementById('name').value.trim() } } });
+          if (mode === 'signup') result = await client.auth.signUp({
+            email,
+            password,
+            options: {
+              emailRedirectTo: 'https://marco-xmd1.onrender.com/auth.html',
+              data: { display_name: document.getElementById('name').value.trim() }
+            }
+          });
           else result = await client.auth.signInWithPassword({ email, password });
           if (result.error) throw result.error;
           if (mode === 'signup' && !result.data.session) { show('Compte créé. Vérifie ton e-mail pour confirmer ton adresse.', 'success'); submit.disabled = false; return; }
