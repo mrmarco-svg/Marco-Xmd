@@ -156,9 +156,8 @@ function publicJob(job) {
     return { status: job.status, percent: job.percent, speed: job.speed, eta: job.eta, downloadUrl: job.downloadUrl, saveUrl: job.saveUrl, fileName: job.friendlyName, size: job.fileSize, isVideo: job.isVideo, error: job.error };
 }
 
-router.get('/api/video/info', async (req, res) => {
-    let source;
-    try { source = parseSupportedUrl(req.query.url); } catch (error) { return res.status(400).json({ error: error.message }); }
+async function fetchInfo(rawUrl) {
+    const source = parseSupportedUrl(rawUrl);
     let cookies;
     try {
         cookies = source.platform === 'youtube' ? prepareCookiesFile() : null;
@@ -168,54 +167,49 @@ router.get('/api/video/info', async (req, res) => {
         const out = await runCancelableYtDlp(args, null, INFO_TIMEOUT_MS);
         const info = JSON.parse(out);
         const plugin = PLUGINS.find((item) => item.name === source.platform);
-        return res.json({ title: info.title || 'Vidéo', thumbnail: normalizeThumbnail(info.thumbnail), duration: fmtDuration(info.duration), views: fmtViews(info.view_count), author: info.uploader || info.channel || info.creator || '—', platform: plugin?.name || source.platform });
-    } catch (error) { console.error('[video] info error:', error.message); return res.status(502).json({ error: error.message }); }
-    finally { cookies?.cleanup(); }
-});
+        return { title: info.title || 'Vidéo', thumbnail: normalizeThumbnail(info.thumbnail), duration: fmtDuration(info.duration), views: fmtViews(info.view_count), author: info.uploader || info.channel || info.creator || '—', platform: plugin?.name || source.platform };
+    } finally { cookies?.cleanup(); }
+}
 
-router.post('/api/video/download', (req, res) => {
-    let source;
-    try { source = parseSupportedUrl(req.body?.url); } catch (error) { return res.status(400).json({ error: error.message }); }
-    const format = ['auto', '1080', '720', 'mp3'].includes(req.body?.format) ? req.body.format : 'auto';
-    if (activeJobs().length >= MAX_ACTIVE_JOBS) return res.status(429).json({ error: 'Le serveur traite déjà plusieurs téléchargements. Réessayez dans un instant.' });
-    if (activeJobsForIp(req.ip) >= MAX_ACTIVE_JOBS_PER_IP) return res.status(429).json({ error: 'Un téléchargement est déjà en cours depuis cette connexion.' });
-
+function createDownload({ rawUrl, format = 'auto', ip = 'public-api' }) {
+    const source = parseSupportedUrl(rawUrl);
+    if (activeJobs().length >= MAX_ACTIVE_JOBS) throw Object.assign(new Error('Le serveur traite déjà plusieurs téléchargements.'), { status: 429 });
+    if (activeJobsForIp(ip) >= MAX_ACTIVE_JOBS_PER_IP) throw Object.assign(new Error('Un téléchargement est déjà en cours depuis cette connexion.'), { status: 429 });
     const id = crypto.randomUUID();
     const targetDir = path.join(DOWNLOAD_DIR, id);
     fs.mkdirSync(targetDir, { recursive: true });
-    const job = { id, ip: req.ip, targetDir, status: 'queued', percent: 0, speed: '', eta: '', size: '', downloadUrl: null, saveUrl: null, error: null, fileName: null, friendlyName: null, fileSize: 0, isVideo: true, clients: new Set(), platform: source.platform, process: null, createdAt: Date.now() };
+    const job = { id, ip, targetDir, status: 'queued', percent: 0, speed: '', eta: '', size: '', downloadUrl: null, saveUrl: null, error: null, fileName: null, friendlyName: null, fileSize: 0, isVideo: true, clients: new Set(), platform: source.platform, process: null, createdAt: Date.now() };
     jobs.set(id, job);
     setImmediate(() => {
         job.status = 'running';
         let cookies;
-        let args;
         try {
             cookies = source.platform === 'youtube' ? prepareCookiesFile() : null;
             const outputTemplate = path.join(targetDir, 'media.%(ext)s');
-            args = buildArgs(source.platform, format, outputTemplate, source.url, { cookiesFile: cookies?.path });
-        } catch (error) {
-            job.status = 'error';
-            job.error = error.message;
-            broadcast(job, { type: 'error', message: job.error });
-            cleanTargetDir(job);
-            return;
-        }
-        const task = runCancelableYtDlp(args, (progress) => { job.percent = progress.percent; job.speed = progress.speed; job.eta = progress.eta; job.size = progress.size; broadcast(job, { type: 'progress', ...progress }); }, JOB_TIMEOUT_MS);
-        job.process = task;
-        task.then(() => {
-            const fileName = findOutputFile(targetDir);
-            const fullPath = path.join(targetDir, fileName);
-            const stat = fs.statSync(fullPath);
-            if (!stat.isFile() || stat.size > MAX_FILE_SIZE) throw new Error('Le fichier dépasse la taille maximale autorisée.');
-            const ext = path.extname(fileName).slice(1).toLowerCase() || 'mp4';
-            job.status = 'done'; job.percent = 100; job.fileName = fileName; job.friendlyName = `marco_${id.slice(0, 8)}.${ext}`; job.fileSize = stat.size; job.isVideo = !['mp3', 'm4a', 'wav', 'aac', 'opus'].includes(ext); job.downloadUrl = `/api/video/stream/${id}`; job.saveUrl = `/api/video/save/${id}`;
-            broadcast(job, { type: 'done', downloadUrl: job.downloadUrl, saveUrl: job.saveUrl, fileName: job.friendlyName, size: stat.size, isVideo: job.isVideo });
-        }).catch((error) => {
-            if (job.status !== 'canceled') { job.status = 'error'; job.error = error.message; broadcast(job, { type: 'error', message: error.message }); }
-            cleanTargetDir(job);
-        }).finally(() => { cookies?.cleanup(); job.process = null; });
+            const args = buildArgs(source.platform, format, outputTemplate, source.url, { cookiesFile: cookies?.path });
+            const task = runCancelableYtDlp(args, (progress) => { job.percent = progress.percent; job.speed = progress.speed; job.eta = progress.eta; job.size = progress.size; broadcast(job, { type: 'progress', ...progress }); }, JOB_TIMEOUT_MS);
+            job.process = task;
+            task.then(() => {
+                const fileName = findOutputFile(targetDir);
+                const fullPath = path.join(targetDir, fileName);
+                const stat = fs.statSync(fullPath);
+                if (!stat.isFile() || stat.size > MAX_FILE_SIZE) throw new Error('Le fichier dépasse la taille maximale autorisée.');
+                const ext = path.extname(fileName).slice(1).toLowerCase() || 'mp4';
+                job.status = 'done'; job.percent = 100; job.fileName = fileName; job.friendlyName = `marco_${id.slice(0, 8)}.${ext}`; job.fileSize = stat.size; job.isVideo = !['mp3', 'm4a', 'wav', 'aac', 'opus'].includes(ext); job.downloadUrl = `/api/video/stream/${id}`; job.saveUrl = `/api/video/save/${id}`;
+                broadcast(job, { type: 'done', downloadUrl: job.downloadUrl, saveUrl: job.saveUrl, fileName: job.friendlyName, size: stat.size, isVideo: job.isVideo });
+            }).catch((error) => { if (job.status !== 'canceled') { job.status = 'error'; job.error = error.message; broadcast(job, { type: 'error', message: error.message }); } cleanTargetDir(job); }).finally(() => { cookies?.cleanup(); job.process = null; });
+        } catch (error) { job.status = 'error'; job.error = error.message; cleanTargetDir(job); }
     });
-    return res.status(202).json({ success: true, jobId: id });
+    return { jobId: id };
+}
+
+router.get('/api/video/info', async (req, res) => {
+    try { return res.json(await fetchInfo(req.query.url)); } catch (error) { return res.status(error.status || 502).json({ error: error.message }); }
+});
+
+router.post('/api/video/download', (req, res) => {
+    const format = ['auto', '1080', '720', 'mp3'].includes(req.body?.format) ? req.body.format : 'auto';
+    try { return res.status(202).json({ success: true, ...createDownload({ rawUrl: req.body?.url, format, ip: req.ip }) }); } catch (error) { return res.status(error.status || 400).json({ error: error.message }); }
 });
 
 router.get('/api/video/progress/:jobId', (req, res) => {
@@ -276,5 +270,5 @@ setInterval(() => {
     for (const [id, job] of jobs) if (now - job.createdAt > JOB_TTL_MS) { if (job.process) job.process.cancel(); cleanTargetDir(job); job.clients.forEach((client) => { try { client.end(); } catch {} }); jobs.delete(id); }
 }, 5 * 60 * 1000).unref();
 
-router._test = { parseSupportedUrl, buildArgs, jobs, DOWNLOAD_DIR, MAX_FILE_SIZE };
+router._test = { parseSupportedUrl, buildArgs, jobs, DOWNLOAD_DIR, MAX_FILE_SIZE, fetchInfo, createDownload, publicJob, serveFile };
 module.exports = router;

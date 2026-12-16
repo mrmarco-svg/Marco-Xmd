@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node backend/index.js",
     "build": "bash build.sh",
-    "test": "node --test backend/video_downloader/test/routes.test.js backend/video_downloader/test/cookies.test.js"
+    "test": "node --test backend/video_downloader/test/routes.test.js backend/video_downloader/test/cookies.test.js backend/test/public-api.test.js"
   },
   "keywords": [
     "whatsapp",
