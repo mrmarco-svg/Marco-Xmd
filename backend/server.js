@@ -58,6 +58,9 @@ app.get("/api/config", (req, res) => {
     });
 });
 
+// Endpoint minimal pour Render, Cron-job.org et les moniteurs externes.
+app.get("/health", (_req, res) => res.status(200).json({ ok: true }));
+
 // Façade publique versionnée : elle applique sa propre authentification,
 // ses permissions, ses quotas et ses journaux sans réexporter les routeurs internes.
 app.use(require("./public-api.js"));
