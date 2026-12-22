@@ -3,7 +3,7 @@
   const guest = localStorage.getItem('marco-guest') === 'true';
   const banner = document.getElementById('guest-banner');
   const greeting = document.getElementById('dashboard-greeting');
-  const accountLink = document.getElementById('dashboard-account-link');
+  const accountLink = document.getElementById('navbar-account-btn') || document.getElementById('dashboard-account-link');
   const logout = document.getElementById('dashboard-logout');
   const statSearch = document.getElementById('stat-search');
   const statDownload = document.getElementById('stat-download');

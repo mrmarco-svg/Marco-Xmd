@@ -2480,9 +2480,11 @@ window.addEventListener('keydown', (e) => {
   if (typeof MarcoAccount === 'undefined') return;
   try {
     const user = await MarcoAccount.currentUser();
-    const btn = document.getElementById('navbar-account-btn');
-    if (btn && user) {
-      btn.href = '/profile.html';
+    if (user) {
+      document.querySelectorAll('a[href="/auth.html"]').forEach(link => {
+        link.href = '/profile.html';
+        if (link.textContent.includes('Mon compte')) link.innerHTML = '<i class="fas fa-user"></i> <span>Mon profil</span>';
+      });
     }
   } catch (e) {}
 })();
