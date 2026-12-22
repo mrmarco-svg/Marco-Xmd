@@ -49,8 +49,7 @@
         const isGuest = localStorage.getItem('marco-guest') === 'true';
         try {
           const client = await MarcoAccount.getClient();
-          client.auth.onAuthStateChange((event, session) => {
-            if (event === 'SIGNED_IN' && session) location.href = nextPath;
+          client.auth.onAuthStateChange((event) => {
             if (event === 'SIGNED_OUT') localStorage.removeItem('marco-guest');
           });
           const user = await MarcoAccount.currentUser();
