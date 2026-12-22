@@ -34,4 +34,12 @@ test('les clés utilisent un hash irréversible et les expirations futures sont 
   assert.match(_test.expiry('2099-01-01T00:00:00Z'), /^2099-01-01T00:00:00\.000Z$/);
 });
 
+test('les clés Supabase modernes ne sont jamais envoyées comme Bearer', () => {
+  const secretHeaders = _test.supabaseHeaders('sb_secret_example');
+  assert.equal(secretHeaders.apikey, 'sb_secret_example');
+  assert.equal(secretHeaders.Authorization, undefined);
+  const userHeaders = _test.supabaseHeaders('eyJ.user.jwt');
+  assert.equal(userHeaders.Authorization, 'Bearer eyJ.user.jwt');
+});
+
 assert.equal(ENDPOINTS.some(e => e.path === '/api/v1/porn/download' && e.permission === 'porn:download'), true);

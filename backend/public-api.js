@@ -41,7 +41,14 @@ const minuteBuckets = new Map();
 function jsonError(res, status, code, message, details) { return res.status(status).json({ error: { code, message, ...(details ? { details } : {}) } }); }
 function hashKey(value) { return crypto.createHash('sha256').update(value).digest('hex'); }
 function safeId(value) { return /^[0-9a-f-]{36}$/i.test(String(value)); }
-function supabaseHeaders(token, extra = {}) { return { apikey: SERVICE_ROLE_KEY || PUBLISHABLE_KEY, Authorization: `Bearer ${token || SERVICE_ROLE_KEY}`, 'Content-Type': 'application/json', ...extra }; }
+function supabaseHeaders(token, extra = {}) {
+    const serverKey = Boolean(token && (token === SERVICE_ROLE_KEY || String(token).startsWith('sb_secret_')));
+    const headers = { apikey: serverKey ? (SERVICE_ROLE_KEY || token) : PUBLISHABLE_KEY, 'Content-Type': 'application/json' };
+    // Les nouvelles clés sb_secret_* ne sont pas des JWT : elles doivent rester
+    // uniquement dans apikey. Les appels de gestion utilisent le JWT utilisateur.
+    if (token && (!serverKey || !String(token).startsWith('sb_'))) headers.Authorization = `Bearer ${token}`;
+    return { ...headers, ...extra };
+}
 async function supabase(table, options = {}, token = SERVICE_ROLE_KEY) {
     if (!SERVICE_ROLE_KEY && token === SERVICE_ROLE_KEY) throw new Error('SUPABASE_SERVICE_ROLE_KEY is not configured');
     const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}`, { ...options, headers: supabaseHeaders(token, options.headers) });
@@ -50,7 +57,7 @@ async function supabase(table, options = {}, token = SERVICE_ROLE_KEY) {
     return { data, response };
 }
 async function rpcQuota(keyId) {
-    const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/consume_api_quota`, { method: 'POST', headers: supabaseHeaders(), body: JSON.stringify({ p_api_key_id: keyId }) });
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/consume_api_quota`, { method: 'POST', headers: supabaseHeaders(SERVICE_ROLE_KEY), body: JSON.stringify({ p_api_key_id: keyId }) });
     const data = await response.json().catch(() => null);
     if (!response.ok || !Array.isArray(data) || !data[0]) throw new Error('Quota RPC indisponible');
     return data[0];
@@ -143,4 +150,4 @@ router.get('/docs/api', (req, res) => res.sendFile(path.join(__dirname, '..', 'd
 module.exports = router;
 module.exports.SERVICES = SERVICES;
 module.exports.ENDPOINTS = ENDPOINTS;
-module.exports._test = { routeConfig, servicePermissions, expiry, hashKey };
+module.exports._test = { routeConfig, servicePermissions, expiry, hashKey, supabaseHeaders };
