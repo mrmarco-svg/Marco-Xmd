@@ -27,10 +27,34 @@ function detectPlatform(url) {
     return null;
 }
 
+// Confirmation explicite des droits : requise uniquement pour YouTube.
+// La case est décochée à chaque nouvelle analyse ; rien n'est validé automatiquement.
+function isYouTubeRightsConfirmed() {
+    const box = document.getElementById('rightsConfirmed');
+    return !box || box.checked === true;
+}
+
+function refreshRightsGate() {
+    const url = document.getElementById('videoUrl').value.trim();
+    const wrap = document.getElementById('rightsConfirmWrap');
+    const box = document.getElementById('rightsConfirmed');
+    const isYt = detectPlatform(url) === 'youtube';
+    if (wrap) wrap.style.display = isYt ? 'flex' : 'none';
+    const confirmed = !isYt || (box && box.checked === true);
+    document.querySelectorAll('.format-btn').forEach((b) => {
+        if (b.id === 'cancelDownloadBtn') return;
+        b.disabled = !confirmed;
+    });
+}
+
 async function analyzeVideo() {
     const url = document.getElementById('videoUrl').value.trim();
     if (!url) return toast('Veuillez coller un lien', 'error');
     if (!detectPlatform(url)) return toast('Plateforme non supportée', 'error');
+
+    // Nouvelle analyse = nouvelle confirmation explicite requise (YouTube).
+    const rightsBox = document.getElementById('rightsConfirmed');
+    if (rightsBox) rightsBox.checked = false;
 
     // Cacher les résultats précédents
     document.getElementById('downloadResult').classList.remove('show');
@@ -64,6 +88,7 @@ async function analyzeVideo() {
 
         currentVideo = data;
         document.getElementById('videoResult').classList.add('show');
+        refreshRightsGate();
         toast('Vidéo analysée !', 'success');
 
         // Scroll vers le résultat
@@ -84,6 +109,10 @@ async function downloadVideo(format) {
     if (!currentVideo) return toast('Analysez d\'abord la video', 'error');
 
     const url = document.getElementById('videoUrl').value.trim();
+    const platform = detectPlatform(url);
+    if (platform === 'youtube' && !isYouTubeRightsConfirmed()) {
+        return toast('Cochez d\'abord la confirmation des droits YouTube', 'error');
+    }
 
     // Reset UI
     document.getElementById('downloadResult').classList.remove('show');
@@ -99,7 +128,11 @@ async function downloadVideo(format) {
         const res = await fetch('/api/video/download', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ url, format })
+            body: JSON.stringify({
+                url,
+                format,
+                ...(platform === 'youtube' ? { rights_confirmed: true } : {})
+            })
         });
         if (!res.ok) {
             const err = await res.json().catch(() => ({}));
@@ -240,6 +273,11 @@ function resetDownload() {
 // Nettoyage à la fermeture de la page
 window.addEventListener('beforeunload', () => {
     if (currentJobId) fetch(`/api/video/${currentJobId}`, { method: 'DELETE', keepalive: true }).catch(() => {});
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    const box = document.getElementById('rightsConfirmed');
+    if (box) box.addEventListener('change', refreshRightsGate);
 });
 
 // ═══════════════════════════════════════════════════════════

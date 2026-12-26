@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" href="/media/logo512.png">
 <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=21">
+<link rel="stylesheet" href="./style.css?v=22">
 <script>
 (function(){
   var s = localStorage.getItem('marco-theme');
@@ -83,6 +83,10 @@
       </div>
       <h4 class="format-title">Choisissez le format</h4>
       <p class="format-subtitle">Le fichier sera téléchargé directement sur votre appareil.</p>
+      <label class="rights-confirm" id="rightsConfirmWrap" style="display:none;">
+        <input type="checkbox" id="rightsConfirmed">
+        <span>Je confirme disposer des droits nécessaires pour télécharger cette vidéo YouTube (usage personnel uniquement).</span>
+      </label>
       <div class="format-grid">
         <button class="format-btn" onclick="downloadVideo('auto')">
           <i class="fas fa-magic"></i>
@@ -219,7 +223,7 @@
 </footer>
 
 <div class="toast" id="toast"></div>
-<script src="./app.js?v=21"></script>
+<script src="./app.js?v=22"></script>
 <script src="/pwa-update.js?v=20261004v5"></script>
 
 <script>
