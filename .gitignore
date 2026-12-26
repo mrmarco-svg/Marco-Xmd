@@ -45,3 +45,4 @@ public/media/_old/
 public/index.html.broken
 *.broken
 fix-*.js
+backend/video_downloader/tmp/
