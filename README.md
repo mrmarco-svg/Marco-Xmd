@@ -712,6 +712,25 @@ Maintenir MARCO-XMD comme une application web évolutive, moderne, mobile-first 
 - `backend/template/` : plugins et événements copiés dans chaque session ;
 - `backend/supabase/migrations/` : schéma versionné et RLS.
 
+## Intégration MZOUTI Media (YouTube interne)
+
+MARCO-XMD V2 reste le seul point d’accès public. Pour YouTube uniquement, le backend appelle **MZOUTI Media** en serveur-à-serveur (`POST /internal/v1/youtube/info`, `POST /internal/v1/youtube/download`, Bearer `MEDIA_INTERNAL_API_KEY`) et écrit le fichier reçu dans le stockage temporaire existant `backend/video_downloader/tmp/<jobId>/`. Les jobs, le SSE (`/api/video/progress/:jobId`), le statut et les routes de téléchargement sont inchangés. TikTok, Instagram, Facebook, X/Twitter et le Porn Downloader continuent d’utiliser yt-dlp local et leurs règles propres.
+
+Variables d’environnement :
+
+| Variable | Valeur |
+|---|---|
+| `MEDIA_INTERNAL_BASE_URL` | `https://mzouti-media-production.up.railway.app` |
+| `MEDIA_INTERNAL_API_KEY` | même secret que dans MZOUTI Media (jamais dans le code, jamais exposé au frontend) |
+
+La confirmation des droits est **explicite** : `POST /api/video/download` (et `/api/v1/video/download`) exige `rights_confirmed: true` pour YouTube ; sans cette confirmation, la requête est refusée `400 RIGHTS_NOT_CONFIRMED` avant tout appel réseau. MZOUTI ne fournit pas de progression : aucun pourcentage n’est inventé pendant la récupération du fichier.
+
+Déploiement : fusionner la branche d’intégration dans `main`, définir `MEDIA_INTERNAL_API_KEY` dans Render (même valeur que Railway/MZOUTI), attendre le statut `live`, puis tester `/api/video/info` et un téléchargement YouTube autorisé.
+
+Tests effectués (branche d’intégration) : `npm test` — 22/22, incluant info YouTube via MZOUTI, MP3/MP4 dans `tmp/<jobId>/`, refus sans droits, clé incorrecte, service indisponible, timeout, configuration absente, SSE/statut/stream en HTTP réel, non-régression TikTok/plugins, absence de secret dans le frontend.
+
+Limites connues : le téléchargement réel depuis le vrai MZOUTI n’a pas pu être validé depuis l’environnement de développement (YouTube refuse l’extraction depuis l’IP du sandbox côté MZOUTI) — à retester depuis Render/Railway avec la vraie clé ; les réponses info YouTube n’exposent pas de vues (champ `views: "—"`) car le contrat MZOUTI ne les fournit pas ; `YOUTUBE_COOKIES_B64` reste utilisé uniquement par les anciens chemins yt-dlp non-YouTube et peut être retiré après validation complète.
+
 ## Procédure de travail
 
 1. Identifier le fichier et le module concernés.

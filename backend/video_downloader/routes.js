@@ -7,6 +7,7 @@ const crypto = require('crypto');
 const { spawn } = require('child_process');
 const pornPlatforms = require('../porn_downloader/platforms');
 const { prepareCookiesFile } = require('./lib/ytdlp');
+const mzouti = require('./lib/mzoutiClient');
 
 const router = express.Router();
 const YTDLP = 'yt-dlp';
@@ -158,6 +159,19 @@ function publicJob(job) {
 
 async function fetchInfo(rawUrl) {
     const source = parseSupportedUrl(rawUrl);
+    // YouTube : informations via MZOUTI Media (backend interne, serveur-à-serveur).
+    if (source.platform === 'youtube') {
+        const info = await mzouti.fetchYouTubeInfo(source.url);
+        const plugin = PLUGINS.find((item) => item.name === source.platform);
+        return {
+            title: info.title || 'Vidéo',
+            thumbnail: normalizeThumbnail(info.thumbnail_url || ''),
+            duration: fmtDuration(info.duration),
+            views: '—',
+            author: info.uploader || info.channel_title || '—',
+            platform: plugin?.name || source.platform
+        };
+    }
     let cookies;
     try {
         cookies = source.platform === 'youtube' ? prepareCookiesFile() : null;
@@ -171,17 +185,41 @@ async function fetchInfo(rawUrl) {
     } finally { cookies?.cleanup(); }
 }
 
-function createDownload({ rawUrl, format = 'auto', ip = 'public-api' }) {
+function createDownload({ rawUrl, format = 'auto', ip = 'public-api', rightsConfirmed = false }) {
     const source = parseSupportedUrl(rawUrl);
+    // YouTube via MZOUTI Media : la confirmation des droits doit être explicite
+    // (action utilisateur dans MARCO-XMD). Jamais validée automatiquement.
+    if (source.platform === 'youtube' && rightsConfirmed !== true) {
+        throw Object.assign(new Error('Confirmation explicite des droits requise avant le téléchargement YouTube.'), { status: 400, code: 'RIGHTS_NOT_CONFIRMED' });
+    }
     if (activeJobs().length >= MAX_ACTIVE_JOBS) throw Object.assign(new Error('Le serveur traite déjà plusieurs téléchargements.'), { status: 429 });
     if (activeJobsForIp(ip) >= MAX_ACTIVE_JOBS_PER_IP) throw Object.assign(new Error('Un téléchargement est déjà en cours depuis cette connexion.'), { status: 429 });
     const id = crypto.randomUUID();
     const targetDir = path.join(DOWNLOAD_DIR, id);
     fs.mkdirSync(targetDir, { recursive: true });
-    const job = { id, ip, targetDir, status: 'queued', percent: 0, speed: '', eta: '', size: '', downloadUrl: null, saveUrl: null, error: null, fileName: null, friendlyName: null, fileSize: 0, isVideo: true, clients: new Set(), platform: source.platform, process: null, createdAt: Date.now() };
+    const abortController = new AbortController();
+    const job = { id, ip, targetDir, status: 'queued', percent: 0, speed: '', eta: '', size: '', downloadUrl: null, saveUrl: null, error: null, fileName: null, friendlyName: null, fileSize: 0, isVideo: true, clients: new Set(), platform: source.platform, process: null, abortController, createdAt: Date.now() };
     jobs.set(id, job);
     setImmediate(() => {
         job.status = 'running';
+        // YouTube : récupération du fichier par MZOUTI Media (serveur-à-serveur),
+        // écrite dans le même stockage temporaire tmp/<jobId>/ que les autres plateformes.
+        // MZOUTI ne fournit pas de progression : aucun pourcentage n'est inventé.
+        if (source.platform === 'youtube') {
+            mzouti.downloadYouTubeToDir({ url: source.url, format, rightsConfirmed, targetDir, signal: abortController.signal })
+                .then(({ fileName, size }) => {
+                    if (job.status === 'canceled') return;
+                    const ext = path.extname(fileName).slice(1).toLowerCase() || 'mp4';
+                    job.status = 'done'; job.percent = 100; job.fileName = fileName; job.friendlyName = `marco_${id.slice(0, 8)}.${ext}`; job.fileSize = size; job.isVideo = !['mp3', 'm4a', 'wav', 'aac', 'opus'].includes(ext); job.downloadUrl = `/api/video/stream/${id}`; job.saveUrl = `/api/video/save/${id}`;
+                    broadcast(job, { type: 'done', downloadUrl: job.downloadUrl, saveUrl: job.saveUrl, fileName: job.friendlyName, size, isVideo: job.isVideo });
+                })
+                .catch((error) => {
+                    if (job.status !== 'canceled') { job.status = 'error'; job.error = error.message; broadcast(job, { type: 'error', message: error.message }); }
+                    cleanTargetDir(job);
+                })
+                .finally(() => { job.process = null; });
+            return;
+        }
         let cookies;
         try {
             cookies = source.platform === 'youtube' ? prepareCookiesFile() : null;
@@ -209,7 +247,8 @@ router.get('/api/video/info', async (req, res) => {
 
 router.post('/api/video/download', (req, res) => {
     const format = ['auto', '1080', '720', 'mp3'].includes(req.body?.format) ? req.body.format : 'auto';
-    try { return res.status(202).json({ success: true, ...createDownload({ rawUrl: req.body?.url, format, ip: req.ip }) }); } catch (error) { return res.status(error.status || 400).json({ error: error.message }); }
+    const rightsConfirmed = req.body?.rights_confirmed === true;
+    try { return res.status(202).json({ success: true, ...createDownload({ rawUrl: req.body?.url, format, ip: req.ip, rightsConfirmed }) }); } catch (error) { return res.status(error.status || 400).json({ error: error.message, code: error.code || undefined }); }
 });
 
 router.get('/api/video/progress/:jobId', (req, res) => {
@@ -249,6 +288,7 @@ router.delete('/api/video/:jobId', (req, res) => {
     const job = jobs.get(req.params.jobId);
     if (!job) return res.status(404).json({ error: 'Tâche introuvable.' });
     if (job.process) job.process.cancel();
+    if (job.abortController) job.abortController.abort();
     if (['queued', 'running'].includes(job.status)) { job.status = 'canceled'; job.error = 'Téléchargement annulé.'; broadcast(job, { type: 'error', message: job.error }); }
     cleanTargetDir(job); job.clients.forEach((client) => { try { client.end(); } catch {} }); job.clients.clear(); jobs.delete(job.id);
     return res.json({ ok: true, status: 'canceled' });
